@@ -1055,7 +1055,7 @@
 
 <script>
     // --- PASTE YOUR GOOGLE APPS SCRIPT URL HERE ---
-    const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzlFGR6B4qN0V9ytFxBmP4yaijNg286bkPROb-Kt4AMCYz-Ok1qn__n-gPHS-6py-YH/exec';
+    const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxgH48Oqgk-pu-ZITivuODch9Pq8TaRY5E2VhFfsQPPk28JoR4rCThZtP3BVPKfCJkC/exec';
 
     // Options for the biometric test grid (questions 10 - 17)
     const genderOptions = ['Male', 'Female', 'Not Stated'];
@@ -1064,7 +1064,7 @@
     const timeOptions = ['Under 10 seconds', '10-20 sec', '21-30 sec', '31-45 sec', '46-60 sec', '1-2 min', '2-3 min', '3-5 min', 'Over 5 min'];
     const resultOptions = ['Pass', 'Fail'];
 
-    const TEST_COUNT = 10;
+    const TEST_COUNT = 3;
 
     function buildSelect(name, options) {
         const select = document.createElement('select');
@@ -1232,7 +1232,8 @@
 
             const summary = document.createElement('summary');
             const title = document.createElement('span');
-            title.textContent = 'Test ' + test;
+            const TEST_LABELS = ['First', 'Second', 'Final'];
+            title.textContent = TEST_LABELS[test - 1];
             const count = document.createElement('span');
             count.className = 'test-count';
             count.textContent = '0 of ' + TEST_FIELDS.length + ' recorded';

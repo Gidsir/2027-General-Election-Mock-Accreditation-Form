@@ -114,7 +114,7 @@ const ASSESSMENT_COLUMNS = [
   ['Q44_Findings', '44. Most important findings / comments']
 ];
 
-const TEST_COUNT = 10;
+const TEST_COUNT = 3;
 
 // One tab per section. `core` marks the tab used when a submission carries no
 // optional-section answers (consent, email, location and BVAS device ID).
@@ -133,7 +133,7 @@ const TABS = [
 // Column helpers
 // ---------------------------------------------------------------------------
 
-/** Q10_Gender_T1 ... Q17_SecondResult_T10, grouped by test number. */
+/** Q10_Gender_T1 ... Q17_SecondResult_T3, grouped by test number (First, Second, Final). */
 function testKeys() {
   const keys = [];
   for (let test = 1; test <= TEST_COUNT; test++) {
@@ -149,7 +149,8 @@ function testColumns() {
   const columns = [];
   for (let test = 1; test <= TEST_COUNT; test++) {
     TEST_QUESTIONS.forEach(function (question) {
-      columns.push([question[0] + test, question[1] + ' (Test ' + test + ')']);
+      const TEST_LABELS = ['First', 'Second', 'Final'];
+      columns.push([question[0] + test, question[1] + ' (' + TEST_LABELS[test - 1] + ')']);
     });
   }
   return columns;
