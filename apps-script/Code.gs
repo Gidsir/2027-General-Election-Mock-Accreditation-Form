@@ -2,20 +2,24 @@
  * KDI — 2027 General Election Mock Accreditation Form
  * Google Sheets endpoint (Apps Script Web App)
  *
+ * Each form section writes to its OWN tab in the spreadsheet:
+ *   Observer & Location | BVAS Readiness | Biometric Tests | IReV Upload
+ *   Incident Log | Citizen Turnout | Perception | Overall Assessment
+ *
+ * Every row carries the shared observer fields (Response ID, time, email, state, LGA,
+ * ward, polling unit, observation time) so rows can be matched across tabs by Response ID.
+ * The form sends one Result ID per browser session, so all sections filled in one sitting
+ * share the same ID.
+ *
  * SETUP (about two minutes)
  * 1. Create a Google Sheet, then Extensions > Apps Script (this binds the script to the sheet).
  * 2. Delete the default Code.gs content and paste this whole file. Save.
  * 3. Run the `setup` function once and approve the permissions prompt: it creates and formats
- *    the "Responses" sheet.
- * 4. Deploy > New deployment > type "Web app".
- *      Description : KDI Mock Accreditation endpoint
- *      Execute as  : Me
- *      Who has access : Anyone
- *    Copy the deployment URL (ends in /exec).
- * 5. In index.html replace the value of SCRIPT_URL with that URL and redeploy the page.
- *
- * Each submission writes ONE row containing the shared observer/location fields plus only the
- * section the responder submitted. The "Sections in this submission" column tells you which.
+ *    the eight section tabs.
+ * 4. Deploy > Manage deployments > edit the existing Web app > Version: New version > Deploy.
+ *    (Or Deploy > New deployment > type "Web app", Execute as: Me, Who has access: Anyone.)
+ * 5. The /exec URL stays the same for an existing deployment. If it changes, replace SCRIPT_URL
+ *    in index.html and redeploy the page.
  *
  * If you prefer a standalone script instead of a container-bound one, paste the target
  * spreadsheet's ID into SPREADSHEET_ID below.
@@ -23,7 +27,6 @@
 
 // Leave blank when the script is bound to the spreadsheet (Extensions > Apps Script).
 const SPREADSHEET_ID = '';
-const SHEET_NAME = 'Responses';
 const TIMEZONE = 'Africa/Lagos';
 const HEADER_BACKGROUND = '#42067e';
 
@@ -33,16 +36,22 @@ const HEADER_BACKGROUND = '#42067e';
 // labels stable once real responses exist.
 // ---------------------------------------------------------------------------
 
-const CORE_COLUMNS = [
-  ['Q0_Consent', '0. Consent given'],
+// Repeated on every tab so each tab can be filtered on its own.
+const IDENTITY_COLUMNS = [
+  ['SubmissionID', 'Response ID'],
+  ['__timestamp', 'Submitted at (' + TIMEZONE + ')'],
   ['Email', 'Email'],
   ['Q1_State', '1. State'],
   ['Q2_LGA', '2. LGA'],
   ['Q2_Ward', '2b. Ward'],
   ['Q3_PollingUnit', '3. Polling unit'],
   ['Q3_PollingUnit_Code', '3b. Polling unit code'],
-  ['Q4_BVAS_DeviceID', '4. BVAS device ID'],
   ['Q5_ObservationTime', '5. Observation time']
+];
+
+const OBSERVER_COLUMNS = [
+  ['Q0_Consent', '0. Consent given'],
+  ['Q4_BVAS_DeviceID', '4. BVAS device ID']
 ];
 
 const READINESS_COLUMNS = [
@@ -107,39 +116,17 @@ const ASSESSMENT_COLUMNS = [
 
 const TEST_COUNT = 10;
 
-const SECTIONS = [
-  {
-    name: 'Observer & location',
-    keys: CORE_COLUMNS.map(function (c) { return c[0]; })
-  },
-  {
-    name: 'BVAS readiness',
-    keys: READINESS_COLUMNS.map(function (c) { return c[0]; })
-  },
-  {
-    name: 'Biometric tests',
-    keys: testKeys()
-  },
-  {
-    name: 'IReV upload',
-    keys: UPLOAD_COLUMNS.map(function (c) { return c[0]; })
-  },
-  {
-    name: 'Incident log',
-    keys: INCIDENT_COLUMNS.map(function (c) { return c[0]; })
-  },
-  {
-    name: 'Citizen turnout',
-    keys: TURNOUT_COLUMNS.map(function (c) { return c[0]; })
-  },
-  {
-    name: 'Perception',
-    keys: PERCEPTION_COLUMNS.map(function (c) { return c[0]; })
-  },
-  {
-    name: 'Overall assessment',
-    keys: ASSESSMENT_COLUMNS.map(function (c) { return c[0]; })
-  }
+// One tab per section. `core` marks the tab used when a submission carries no
+// optional-section answers (consent, email, location and BVAS device ID).
+const TABS = [
+  { name: 'Observer & Location', core: true, columns: OBSERVER_COLUMNS },
+  { name: 'BVAS Readiness', columns: READINESS_COLUMNS },
+  { name: 'Biometric Tests', columns: testColumns() },
+  { name: 'IReV Upload', columns: UPLOAD_COLUMNS },
+  { name: 'Incident Log', columns: INCIDENT_COLUMNS },
+  { name: 'Citizen Turnout', columns: TURNOUT_COLUMNS },
+  { name: 'Perception', columns: PERCEPTION_COLUMNS },
+  { name: 'Overall Assessment', columns: ASSESSMENT_COLUMNS }
 ];
 
 // ---------------------------------------------------------------------------
@@ -157,34 +144,22 @@ function testKeys() {
   return keys;
 }
 
-function columnDefinitions() {
-  const columns = [{ key: '__timestamp', label: 'Submitted at (' + TIMEZONE + ')' }];
-
-  function add(pairs) {
-    pairs.forEach(function (pair) {
-      columns.push({ key: pair[0], label: pair[1] });
-    });
-  }
-
-  add(CORE_COLUMNS);
-  add(READINESS_COLUMNS);
-
+/** Biometric test columns, labelled per test. */
+function testColumns() {
+  const columns = [];
   for (let test = 1; test <= TEST_COUNT; test++) {
     TEST_QUESTIONS.forEach(function (question) {
-      columns.push({
-        key: question[0] + test,
-        label: question[1] + ' (Test ' + test + ')'
-      });
+      columns.push([question[0] + test, question[1] + ' (Test ' + test + ')']);
     });
   }
+  return columns;
+}
 
-  add(UPLOAD_COLUMNS);
-  add(INCIDENT_COLUMNS);
-  add(TURNOUT_COLUMNS);
-  add(PERCEPTION_COLUMNS);
-  add(ASSESSMENT_COLUMNS);
-
-  columns.push({ key: '__sections', label: 'Sections in this submission' });
+function columnDefinitions(tab) {
+  const columns = [];
+  IDENTITY_COLUMNS.concat(tab.columns).forEach(function (pair) {
+    columns.push({ key: pair[0], label: pair[1] });
+  });
   return columns;
 }
 
@@ -246,7 +221,8 @@ function formatHeader(sheet, width) {
 function doGet() {
   return jsonResponse({
     result: 'ok',
-    message: 'KDI mock accreditation endpoint is live. Submit the form to this URL with POST.'
+    message: 'KDI mock accreditation endpoint is live. Submit the form to this URL with POST.',
+    tabs: TABS.map(function (tab) { return tab.name; })
   });
 }
 
@@ -269,23 +245,23 @@ function doPost(e) {
       return jsonResponse({ result: 'error', error: 'Missing responder email address.' });
     }
 
-    const sheet = getSheet();
-    const layout = ensureHeaderRow(sheet, columnDefinitions());
-
+    const tabs = targetTabs(parameters);
     data.__timestamp = Utilities.formatDate(new Date(), TIMEZONE, 'yyyy-MM-dd HH:mm:ss');
-    data.__sections = sectionsIncluded(parameters);
 
-    const row = buildRow(layout, data);
-    const targetRow = sheet.getLastRow() + 1;
+    const written = tabs.map(function (tab) {
+      const sheet = getSheet(tab.name);
+      const layout = ensureHeaderRow(sheet, columnDefinitions(tab));
+      const row = buildRow(layout, data);
+      return { sheet: tab.name, row: appendRow(sheet, row) };
+    });
 
-    if (sheet.getMaxRows() < targetRow) {
-      sheet.insertRowsAfter(sheet.getMaxRows(), targetRow - sheet.getMaxRows());
-    }
-
-    sheet.getRange(targetRow, 1, 1, row.length).setValues([row]);
     SpreadsheetApp.flush();
 
-    return jsonResponse({ result: 'success', row: targetRow });
+    return jsonResponse({
+      result: 'success',
+      sheets: written.map(function (item) { return item.sheet; }),
+      row: written[0].row
+    });
   } catch (error) {
     return jsonResponse({ result: 'error', error: error.message || String(error) });
   } finally {
@@ -297,6 +273,30 @@ function doPost(e) {
   }
 }
 
+/**
+ * Tabs that should receive this submission: every optional section that carries
+ * an answer. Sections with no answers are skipped, and a submission with no
+ * optional answers goes to the Observer & Location tab.
+ */
+function targetTabs(parameters) {
+  const filled = TABS.filter(function (tab) {
+    if (tab.core) return false;
+    const keys = tab.columns.map(function (pair) { return pair[0]; });
+    return keys.some(function (key) { return hasValue(parameters[key]); });
+  });
+
+  if (filled.length) return filled;
+  return TABS.filter(function (tab) { return tab.core; });
+}
+
+function hasValue(raw) {
+  if (raw === undefined || raw === null) return false;
+  const values = Array.isArray(raw) ? raw : [raw];
+  return values.some(function (value) {
+    return String(value).trim() !== '';
+  });
+}
+
 /** Every Apps Script parameter is an array; join repeated names (e.g. checkboxes). */
 function flatten(parameters) {
   const data = {};
@@ -306,23 +306,6 @@ function flatten(parameters) {
     data[key] = value === undefined || value === null ? '' : String(value).trim();
   });
   return data;
-}
-
-function sectionsIncluded(parameters) {
-  const names = SECTIONS.filter(function (section) {
-    return section.keys.some(function (key) {
-      const raw = parameters[key];
-      if (raw === undefined || raw === null) return false;
-      const values = Array.isArray(raw) ? raw : [raw];
-      return values.some(function (value) {
-        return String(value).trim() !== '';
-      });
-    });
-  }).map(function (section) {
-    return section.name;
-  });
-
-  return names.join(', ');
 }
 
 function buildRow(layout, data) {
@@ -339,7 +322,16 @@ function buildRow(layout, data) {
   return row;
 }
 
-function getSheet() {
+function appendRow(sheet, row) {
+  const targetRow = Math.max(sheet.getLastRow() + 1, 2);
+  if (sheet.getMaxRows() < targetRow) {
+    sheet.insertRowsAfter(sheet.getMaxRows(), targetRow - sheet.getMaxRows());
+  }
+  sheet.getRange(targetRow, 1, 1, row.length).setValues([row]);
+  return targetRow;
+}
+
+function getSheet(name) {
   const spreadsheet = SPREADSHEET_ID
     ? SpreadsheetApp.openById(SPREADSHEET_ID)
     : SpreadsheetApp.getActiveSpreadsheet();
@@ -348,7 +340,7 @@ function getSheet() {
     throw new Error('No spreadsheet found. Bind the script to a sheet or set SPREADSHEET_ID.');
   }
 
-  return spreadsheet.getSheetByName(SHEET_NAME) || spreadsheet.insertSheet(SHEET_NAME);
+  return spreadsheet.getSheetByName(name) || spreadsheet.insertSheet(name);
 }
 
 function jsonResponse(payload) {
@@ -362,10 +354,16 @@ function jsonResponse(payload) {
 // ---------------------------------------------------------------------------
 
 function setup() {
-  const sheet = getSheet();
-  ensureHeaderRow(sheet, columnDefinitions());
-  if (sheet.getLastRow() === 1) {
-    sheet.setFrozenRows(1);
-  }
-  return 'Sheet "' + SHEET_NAME + '" is ready.';
+  const created = [];
+
+  TABS.forEach(function (tab) {
+    const sheet = getSheet(tab.name);
+    ensureHeaderRow(sheet, columnDefinitions(tab));
+    if (sheet.getLastRow() === 1) {
+      sheet.setFrozenRows(1);
+    }
+    created.push(tab.name);
+  });
+
+  return 'Section tabs ready: ' + created.join(', ') + '.';
 }

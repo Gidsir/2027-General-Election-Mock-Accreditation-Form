@@ -617,6 +617,7 @@
             </p>
         </div>
         <form id="monitorForm" novalidate>
+            <input type="hidden" id="response-id" name="SubmissionID" value="">
 
             <!-- ================= CONSENT ================= -->
             <section class="section">
@@ -1268,6 +1269,25 @@
 
     const form = document.getElementById('monitorForm');
     const statusDiv = document.getElementById('status');
+
+    // One Response ID per browser session: every section submitted in this sitting shares it,
+    // so rows in the separate sheet tabs can be matched up.
+    (function initResponseId() {
+        const field = document.getElementById('response-id');
+        const key = 'kdiMockAccreditationResponseId';
+        let id = '';
+
+        try { id = sessionStorage.getItem(key) || ''; } catch (ignored) {}
+
+        if (!id) {
+            id = (window.crypto && typeof window.crypto.randomUUID === 'function')
+                ? window.crypto.randomUUID()
+                : 'R' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+            try { sessionStorage.setItem(key, id); } catch (ignored) {}
+        }
+
+        field.value = id;
+    })();
 
     // Handle form submission
     form.addEventListener('submit', (e) => {
