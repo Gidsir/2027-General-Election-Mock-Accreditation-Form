@@ -1,0 +1,1528 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2027 General Election Mock Accreditation Form</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #010834 0%, #290345 100%);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+        }
+
+        .container {
+            background: #0e3975;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            width: 100%;
+            max-width: 760px;
+            overflow: hidden;
+        }
+
+        .form-header {
+            background: linear-gradient(135deg, #6d81db 0%, #42067e 100%);
+            padding: 30px;
+            text-align: center;
+            color: white;
+        }
+
+        .logo-container {
+            margin-bottom: 18px;
+        }
+
+        .logo-container img {
+            display: block;
+            width: 100%;
+            max-width: 280px;
+            height: auto;
+            margin: 0 auto;
+        }
+
+        .form-header h1 {
+            font-size: 26px;
+            font-weight: 600;
+            margin: 0;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .form-header p {
+            margin-top: 8px;
+            font-size: 15px;
+            opacity: 0.9;
+        }
+
+        .form-body {
+            padding: 40px;
+        }
+
+        .section {
+            border-top: 2px solid rgba(255, 255, 255, 0.12);
+            padding-top: 26px;
+            margin-top: 30px;
+        }
+
+        .section:first-of-type {
+            border-top: none;
+            padding-top: 0;
+            margin-top: 0;
+        }
+
+        .section-title {
+            font-size: 19px;
+            font-weight: 700;
+            color: #ffffff;
+            letter-spacing: 0.2px;
+            margin-bottom: 6px;
+        }
+
+        .section-note {
+            font-size: 14px;
+            line-height: 1.5;
+            color: #c3cbdc;
+            margin-bottom: 22px;
+        }
+
+        .form-group {
+            margin-bottom: 26px;
+        }
+
+        label, legend {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: 600;
+            color: #d1d4da;
+            font-size: 16px;
+            line-height: 1.4;
+        }
+
+        .req {
+            color: #ff8a8a;
+            margin-left: 2px;
+        }
+
+        select, input[type="text"], input[type="tel"], input[type="email"],
+        input[type="number"], input[type="time"], textarea {
+            width: 100%;
+            padding: 14px 16px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 15px;
+            font-family: inherit;
+            background-color: #ffffff;
+            transition: all 0.3s ease;
+            color: #2d3748;
+        }
+
+        textarea {
+            min-height: 110px;
+            resize: vertical;
+        }
+
+        select:focus, input:focus, textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        input[type="radio"], input[type="checkbox"] {
+            accent-color: #667eea;
+        }
+
+        .radio-group,
+        .checkbox-list {
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 10px;
+            background-color: #f7fafc;
+        }
+
+        .radio-item,
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+            padding: 9px 10px;
+            border-radius: 6px;
+            transition: background-color 0.2s;
+        }
+
+        .radio-item:hover,
+        .checkbox-item:hover {
+            background-color: #edf2f7;
+        }
+
+        .radio-item input,
+        .checkbox-item input {
+            margin-right: 12px;
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        .radio-item label,
+        .checkbox-item label {
+            margin-bottom: 0;
+            font-weight: 500;
+            color: #2d3748;
+            cursor: pointer;
+            font-size: 14px;
+            flex: 1;
+        }
+
+        .consent-box {
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 16px;
+            background-color: #f7fafc;
+        }
+
+        .consent-box .checkbox-item label {
+            font-weight: 600;
+        }
+
+        .test-cards {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .test-card {
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            background-color: #ffffff;
+            overflow: hidden;
+        }
+
+        .test-card > summary {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 14px 16px;
+            background-color: #edf2f7;
+            color: #0e3975;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            list-style: none;
+            -webkit-user-select: none;
+            user-select: none;
+        }
+
+        .test-card > summary::-webkit-details-marker {
+            display: none;
+        }
+
+        .test-card > summary::before {
+            content: "+";
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 22px;
+            height: 22px;
+            flex-shrink: 0;
+            border: 1px solid #cbd5e0;
+            border-radius: 50%;
+            background-color: #ffffff;
+            color: #4a5568;
+            font-size: 15px;
+            line-height: 1;
+        }
+
+        .test-card[open] > summary::before {
+            content: "\2212";
+        }
+
+        .test-card[open] > summary {
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .test-card .test-count {
+            margin-left: auto;
+            padding: 3px 10px;
+            border: 1px solid #cbd5e0;
+            border-radius: 999px;
+            background-color: #ffffff;
+            color: #4a5568;
+            font-size: 12px;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .test-card.complete .test-count {
+            border-color: #9fdcb8;
+            background-color: #e6f7ed;
+            color: #146c43;
+        }
+
+        .test-fields {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 12px;
+            padding: 14px;
+        }
+
+        .test-field label {
+            margin-bottom: 5px;
+            color: #4a5568;
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 0.2px;
+        }
+
+        .test-field select {
+            padding: 10px;
+            font-size: 14px;
+        }
+
+        .card-hint {
+            font-size: 13px;
+            color: #9fb0c9;
+            margin-top: 8px;
+        }
+
+        .choice-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 8px;
+        }
+
+        .choice {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 0;
+            padding: 12px 14px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            background-color: #ffffff;
+            color: #2d3748;
+            font-size: 14px;
+            font-weight: 600;
+            line-height: 1.3;
+            cursor: pointer;
+        }
+
+        .choice input {
+            width: 18px;
+            height: 18px;
+            margin: 0;
+            flex-shrink: 0;
+            cursor: pointer;
+        }
+
+        .choice span {
+            flex: 1;
+        }
+
+        .choice:hover {
+            border-color: #b8c2da;
+        }
+
+        .choice:has(input:checked) {
+            border-color: #667eea;
+            background-color: #eef1fe;
+        }
+
+        .select-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+        }
+
+        .select-row select:disabled,
+        select:disabled {
+            background-color: #eef1f6;
+            cursor: not-allowed;
+            color: #7b8798;
+        }
+
+        .pu-status {
+            font-size: 13px;
+            color: #9fb0c9;
+            margin-top: 8px;
+            min-height: 18px;
+        }
+
+        .pu-status.loading {
+            color: #ffd479;
+        }
+
+        .pu-status.failed {
+            color: #ff8a8a;
+        }
+
+        /* ===== Optional sections (step navigation) ===== */
+        .step-bar {
+            margin-bottom: 26px;
+        }
+
+        .step-progress {
+            font-size: 13px;
+            font-weight: 700;
+            letter-spacing: 0.3px;
+            color: #9fb0c9;
+            margin-bottom: 10px;
+        }
+
+        .step-hint {
+            font-size: 13px;
+            line-height: 1.5;
+            color: #9fb0c9;
+            margin: 10px 0 0;
+        }
+
+        .section-picker {
+            display: grid;
+            gap: 8px;
+            margin-top: 4px;
+        }
+
+        .picker-option {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 0;
+            padding: 12px 14px;
+            border: 2px solid #dfe4ee;
+            border-radius: 10px;
+            background: #f7f9fc;
+            color: #2d3748;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .picker-option:hover {
+            border-color: #667eea;
+            background: #eef1fe;
+        }
+
+        .picker-option input[type="radio"] {
+            flex: 0 0 auto;
+            width: 20px;
+            height: 20px;
+            margin: 0;
+            accent-color: #667eea;
+        }
+
+        .picker-option .picker-text {
+            flex: 1 1 auto;
+        }
+
+        .picker-option .picker-state {
+            flex: 0 0 auto;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.4px;
+            text-transform: uppercase;
+            color: #8896ab;
+        }
+
+        .picker-option.is-done .picker-state {
+            color: #2f855a;
+        }
+
+        .picker-option.is-current {
+            border-color: #667eea;
+            background: #eef1fe;
+        }
+
+        .picker-note {
+            margin: 10px 0 0;
+            font-size: 13px;
+            line-height: 1.5;
+            color: #5a6b82;
+        }
+
+        .js-steps .section:not(.active) {
+            display: none;
+        }
+
+        .step-footer {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 26px;
+        }
+
+        .step-footer button {
+            flex: 1 1 150px;
+            margin-top: 0;
+        }
+
+        .step-footer .btn-back {
+            flex: 0 0 auto;
+            width: auto;
+            padding: 16px 22px;
+            background: transparent;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            color: #d6dbe6;
+            box-shadow: none;
+        }
+
+        .step-footer .btn-back:hover:not(:disabled) {
+            background: rgba(255, 255, 255, 0.12);
+            box-shadow: none;
+        }
+
+        .step-footer .btn-submit {
+            background: linear-gradient(135deg, #2f855a 0%, #276749 100%);
+            color: #ffffff;
+            box-shadow: 0 4px 12px rgba(47, 133, 90, 0.35);
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 10px;
+            }
+
+            .form-header {
+                padding: 22px 16px;
+            }
+
+            .form-header h1 {
+                font-size: 21px;
+            }
+
+            .form-body {
+                padding: 22px 16px;
+            }
+
+            .select-row,
+            .test-fields,
+            .choice-grid {
+                grid-template-columns: 1fr;
+            }
+
+            select,
+            input[type="text"],
+            input[type="tel"],
+            input[type="email"],
+            input[type="number"],
+            input[type="time"],
+            textarea {
+                font-size: 16px;
+            }
+        }
+
+        button {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 17px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+            margin-top: 10px;
+        }
+
+        button:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.5);
+        }
+
+        button:active:not(:disabled) {
+            transform: translateY(0);
+        }
+
+        button:disabled {
+            background: #cbd5e0;
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+
+        #status {
+            text-align: center;
+            margin-top: 20px;
+            font-weight: 600;
+            min-height: 24px;
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 15px;
+        }
+
+        .success {
+            color: #22543d;
+            background-color: #c6f6d5;
+            border: 2px solid #48bb78;
+        }
+
+        .error {
+            color: #742a2a;
+            background-color: #fed7d7;
+            border: 2px solid #f56565;
+        }
+
+        .submitting {
+            color: #2c5282;
+            background-color: #bee3f8;
+            border: 2px solid #4299e1;
+        }
+
+        @media (max-width: 600px) {
+            .form-body {
+                padding: 22px;
+            }
+
+            .form-header {
+                padding: 25px 20px;
+            }
+
+            .form-header h1 {
+                font-size: 20px;
+            }
+
+            .logo-container img {
+                max-width: 210px;
+            }
+
+            label, legend {
+                font-size: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="form-header">
+        <div class="logo-container">
+            <img src="Picture1-removebg-preview.png" alt="KDI Logo">
+        </div>
+        <h1>2027 General Election Mock Accreditation Form</h1>
+        <p>BVAS Mock Accreditation Observer Report &mdash; Kimpact Development Initiative</p>
+    </div>
+
+    <div class="form-body">
+        <div class="step-bar" id="step-bar">
+            <div class="step-progress" id="step-progress"></div>
+            <p class="step-hint">
+                Every submission records your email, state, LGA, ward and polling unit. Complete only the
+                sections you observed, then pick the next one under question 5.
+            </p>
+        </div>
+        <form id="monitorForm" novalidate>
+
+            <!-- ================= CONSENT ================= -->
+            <section class="section">
+                <div class="form-group">
+                    <div class="consent-box">
+                        <p class="section-note" style="color:#2d3748; margin-bottom:14px;">
+                            Please complete one form for each Mock Accreditation Centre. Record only what you
+                            directly observe. Do not record names, VINs, phone numbers, fingerprints, facial
+                            images or exact dates of birth. Do not guess age or gender, and do not operate the
+                            BVAS device or initiate additional attempts.
+                        </p>
+                        <div class="checkbox-item" style="padding:6px 0;">
+                            <input type="checkbox" id="consent" name="Q0_Consent" value="Yes" required>
+                            <label for="consent">
+                                I confirm that I will record only information I directly observe and will not
+                                record any personal identifiers. <span class="req">*</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="email">Email <span class="req">*</span></label>
+                    <input type="email" id="email" name="Email" required>
+                </div>
+            </section>
+
+            <!-- ================= OBSERVATION DETAILS ================= -->
+            <section class="section">
+                <h2 class="section-title">Observation details</h2>
+
+                <div class="form-group">
+                    <label for="state">1. State <span class="req">*</span></label>
+                    <select id="state" name="Q1_State" required>
+                        <option value="">-- Select State --</option>
+                        <option value="ABIA">Abia</option>
+                        <option value="ADAMAWA">Adamawa</option>
+                        <option value="AKWA IBOM">Akwa Ibom</option>
+                        <option value="ANAMBRA">Anambra</option>
+                        <option value="BAUCHI">Bauchi</option>
+                        <option value="BAYELSA">Bayelsa</option>
+                        <option value="BENUE">Benue</option>
+                        <option value="BORNO">Borno</option>
+                        <option value="CROSS RIVER">Cross River</option>
+                        <option value="DELTA">Delta</option>
+                        <option value="EBONYI">Ebonyi</option>
+                        <option value="EDO">Edo</option>
+                        <option value="EKITI">Ekiti</option>
+                        <option value="ENUGU">Enugu</option>
+                        <option value="FCT">FCT</option>
+                        <option value="GOMBE">Gombe</option>
+                        <option value="IMO">Imo</option>
+                        <option value="JIGAWA">Jigawa</option>
+                        <option value="KADUNA">Kaduna</option>
+                        <option value="KANO">Kano</option>
+                        <option value="KATSINA">Katsina</option>
+                        <option value="KEBBI">Kebbi</option>
+                        <option value="KOGI">Kogi</option>
+                        <option value="KWARA">Kwara</option>
+                        <option value="LAGOS">Lagos</option>
+                        <option value="NASARAWA">Nasarawa</option>
+                        <option value="NIGER">Niger</option>
+                        <option value="OGUN">Ogun</option>
+                        <option value="ONDO">Ondo</option>
+                        <option value="OSUN">Osun</option>
+                        <option value="OYO">Oyo</option>
+                        <option value="PLATEAU">Plateau</option>
+                        <option value="RIVERS">Rivers</option>
+                        <option value="SOKOTO">Sokoto</option>
+                        <option value="TARABA">Taraba</option>
+                        <option value="YOBE">Yobe</option>
+                        <option value="ZAMFARA">Zamfara</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="lga">2. LGA Ward <span class="req">*</span></label>
+                    <div class="select-row">
+                        <select id="lga" name="Q2_LGA" aria-label="LGA" required disabled>
+                            <option value="">-- Select LGA --</option>
+                        </select>
+                        <select id="ward" name="Q2_Ward" aria-label="Ward (Registration Area)" required disabled>
+                            <option value="">-- Select Ward --</option>
+                        </select>
+                    </div>
+                    <div class="pu-status" id="pu-status"></div>
+                </div>
+
+                <div class="form-group">
+                    <label for="polling-unit">3. Polling Unit <span class="req">*</span></label>
+                    <select id="polling-unit" name="Q3_PollingUnit" required disabled>
+                        <option value="">-- Select Polling Unit --</option>
+                    </select>
+                    <input type="hidden" id="polling-unit-code" name="Q3_PollingUnit_Code">
+                </div>
+
+                <div class="form-group">
+                    <label for="bvas-id">4. BVAS Device ID</label>
+                    <input type="text" id="bvas-id" name="Q4_BVAS_DeviceID">
+                </div>
+
+                <div class="form-group">
+                    <label for="obs-time">5. Observation time</label>
+                    <input type="time" id="obs-time" name="Q5_ObservationTime">
+                </div>
+
+                <div class="form-group">
+                    <label id="section-picker-label">Choose a section to complete</label>
+                    <div class="section-picker" id="section-picker" role="radiogroup" aria-labelledby="section-picker-label"></div>
+                    <p class="picker-note">
+                        Select a section to go straight to it. After you submit any section you will come back
+                        here, with these details kept, to pick the next one.
+                    </p>
+                </div>
+            </section>
+
+            <!-- ================= BVAS READINESS ================= -->
+            <section class="section">
+                <h2 class="section-title">BVAS readiness</h2>
+
+                <div class="form-group">
+                    <label>6. Upon your arrival, was the BVAS device powered on and ready for use?</label>
+                    <div class="radio-group">
+                        <div class="radio-item"><input type="radio" id="q6-yes" name="Q6_PoweredOn" value="Yes"><label for="q6-yes">Yes</label></div>
+                        <div class="radio-item"><input type="radio" id="q6-no" name="Q6_PoweredOn" value="No"><label for="q6-no">No</label></div>
+                        <div class="radio-item"><input type="radio" id="q6-ns" name="Q6_PoweredOn" value="Not Sure"><label for="q6-ns">Not Sure</label></div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>7. Was the operator able to open the accreditation application successfully?</label>
+                    <div class="radio-group">
+                        <div class="radio-item"><input type="radio" id="q7-yes" name="Q7_OpenedApp" value="Yes"><label for="q7-yes">Yes</label></div>
+                        <div class="radio-item"><input type="radio" id="q7-no" name="Q7_OpenedApp" value="No"><label for="q7-no">No</label></div>
+                        <div class="radio-item"><input type="radio" id="q7-ns" name="Q7_OpenedApp" value="Not Sure"><label for="q7-ns">Not Sure</label></div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>8. Did the device operate without freezing or restarting?</label>
+                    <div class="radio-group">
+                        <div class="radio-item"><input type="radio" id="q8-yes" name="Q8_NoFreezing" value="Yes"><label for="q8-yes">Yes</label></div>
+                        <div class="radio-item"><input type="radio" id="q8-no" name="Q8_NoFreezing" value="No"><label for="q8-no">No</label></div>
+                        <div class="radio-item"><input type="radio" id="q8-ns" name="Q8_NoFreezing" value="Not Sure"><label for="q8-ns">Not Sure</label></div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>9. Did you observe any power or network problems during the exercise?</label>
+                    <div class="radio-group">
+                        <div class="radio-item"><input type="radio" id="q9-yes" name="Q9_PowerNetworkIssues" value="Yes"><label for="q9-yes">Yes</label></div>
+                        <div class="radio-item"><input type="radio" id="q9-no" name="Q9_PowerNetworkIssues" value="No"><label for="q9-no">No</label></div>
+                        <div class="radio-item"><input type="radio" id="q9-ns" name="Q9_PowerNetworkIssues" value="Not Sure"><label for="q9-ns">Not Sure</label></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ================= BIOMETRIC TESTS ================= -->
+            <section class="section">
+                <h2 class="section-title">Biometric method, timing and outcome</h2>
+                <p class="section-note">
+                    Record up to ten test participants, or the number permitted by INEC. Measure the time for
+                    each method from the moment the voter stands before the operator until BVAS accredits the
+                    voter or the attempt fails. If the operator changes method, record the second method separately.
+                </p>
+
+                <div class="form-group">
+                    <div class="test-cards" id="biometric-rows"></div>
+                    <p class="card-hint">Record gender and age band only if voluntarily provided or authorised. Do not guess.</p>
+                </div>
+            </section>
+
+            <!-- ================= IREV UPLOAD ================= -->
+            <section class="section">
+                <h2 class="section-title">BVAS upload to IReV Portal</h2>
+                <p class="section-note">
+                    At the end of the voting exercise, Ad-hoc officials should take a photograph of the completed
+                    Form EC8A (Polling Unit Result Sheet) and upload it to the INEC Result Viewing Portal (IReV).
+                    The BVAS will display &ldquo;Sent&rdquo; or &ldquo;Successful&rdquo; if the upload is successful, and
+                    &ldquo;Failed&rdquo; if the upload is unsuccessful. Record the status displayed and any explanation
+                    provided for a failed upload, such as network failure, low battery or server-related issues.
+                </p>
+
+                <div class="form-group">
+                    <label>18. Did the BVAS successfully upload the completed Form EC8A to the IReV Portal?</label>
+                    <div class="radio-group">
+                        <div class="radio-item"><input type="radio" id="q18-yes" name="Q18_UploadSuccess" value="Yes"><label for="q18-yes">Yes</label></div>
+                        <div class="radio-item"><input type="radio" id="q18-dnu" name="Q18_UploadSuccess" value="Did Not Upload"><label for="q18-dnu">Did Not Upload</label></div>
+                        <div class="radio-item"><input type="radio" id="q18-no" name="Q18_UploadSuccess" value="No"><label for="q18-no">No</label></div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>19. If yes, was the upload completed on the first attempt?</label>
+                    <div class="radio-group">
+                        <div class="radio-item"><input type="radio" id="q19-yes" name="Q19_FirstAttempt" value="Yes"><label for="q19-yes">Yes</label></div>
+                        <div class="radio-item"><input type="radio" id="q19-no" name="Q19_FirstAttempt" value="No"><label for="q19-no">No</label></div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="q20">20. If no, how many attempts were made before the upload succeeded?</label>
+                    <input type="number" id="q20" name="Q20_Attempts" min="0" step="1">
+                </div>
+
+                <div class="form-group">
+                    <label for="q21">21. If the upload failed, what reason was given by the presiding officer?</label>
+                    <select id="q21" name="Q21_FailureReason">
+                        <option value="">-- Select reason --</option>
+                        <option value="Network Failure">Network Failure</option>
+                        <option value="Low Battery">Low Battery</option>
+                        <option value="Server Problem">Server Problem</option>
+                        <option value="BVAS Malfunction">BVAS Malfunction</option>
+                        <option value="No Explanation">No Explanation</option>
+                        <option value="Others">Others</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>22. Was the upload eventually successful?</label>
+                    <div class="radio-group">
+                        <div class="radio-item"><input type="radio" id="q22-yes" name="Q22_EventuallySuccessful" value="Yes"><label for="q22-yes">Yes</label></div>
+                        <div class="radio-item"><input type="radio" id="q22-no" name="Q22_EventuallySuccessful" value="No"><label for="q22-no">No</label></div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>23. If the upload was successful, how long did it take from the first upload attempt?</label>
+                    <div class="checkbox-list">
+                        <div class="checkbox-item"><input type="checkbox" id="q23-a" name="Q23_UploadDuration" value="Less than 5 minutes"><label for="q23-a">Less than 5 minutes</label></div>
+                        <div class="checkbox-item"><input type="checkbox" id="q23-b" name="Q23_UploadDuration" value="5&ndash;15 minutes"><label for="q23-b">5&ndash;15 minutes</label></div>
+                        <div class="checkbox-item"><input type="checkbox" id="q23-c" name="Q23_UploadDuration" value="16&ndash;30 minutes"><label for="q23-c">16&ndash;30 minutes</label></div>
+                        <div class="checkbox-item"><input type="checkbox" id="q23-d" name="Q23_UploadDuration" value="More than 30 minutes"><label for="q23-d">More than 30 minutes</label></div>
+                        <div class="checkbox-item"><input type="checkbox" id="q23-e" name="Q23_UploadDuration" value="Not uploaded"><label for="q23-e">Not uploaded</label></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ================= INCIDENT LOG ================= -->
+            <section class="section">
+                <h2 class="section-title">BVAS problem / incident log</h2>
+                <p class="section-note">
+                    Complete this section whenever something goes wrong with the device or accreditation process.
+                    Examples: device will not start, application freezes, fingerprint/face is not recognised, record
+                    cannot be found, battery/power issue, network interruption.
+                </p>
+
+                <div class="form-group">
+                    <label>24. Did any problem occur with the BVAS device or the accreditation process during your observation?</label>
+                    <div class="radio-group">
+                        <div class="radio-item"><input type="radio" id="q24-no" name="Q24_ProblemOccurred" value="No"><label for="q24-no">No</label></div>
+                        <div class="radio-item"><input type="radio" id="q24-yes" name="Q24_ProblemOccurred" value="Yes"><label for="q24-yes">Yes</label></div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="q25">25. What happened?</label>
+                    <textarea id="q25" name="Q25_WhatHappened"></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="q26">26. Time it happened</label>
+                    <input type="time" id="q26" name="Q26_IncidentTime">
+                </div>
+
+                <div class="form-group">
+                    <label>27. How long was accreditation affected? (in minutes)</label>
+                    <div class="choice-grid">
+                        <label class="choice"><input type="radio" name="Q27_Duration" value="Under 1 min"><span>Under 1 min</span></label>
+                        <label class="choice"><input type="radio" name="Q27_Duration" value="1-2"><span>1&ndash;2</span></label>
+                        <label class="choice"><input type="radio" name="Q27_Duration" value="3-5"><span>3&ndash;5</span></label>
+                        <label class="choice"><input type="radio" name="Q27_Duration" value="6-10"><span>6&ndash;10</span></label>
+                        <label class="choice"><input type="radio" name="Q27_Duration" value="11-15"><span>11&ndash;15</span></label>
+                        <label class="choice"><input type="radio" name="Q27_Duration" value="Over 15"><span>Over 15 min</span></label>
+                        <label class="choice"><input type="radio" name="Q27_Duration" value="Not resolved"><span>Not resolved</span></label>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="q28">28. Action taken to resolve the issue</label>
+                    <textarea id="q28" name="Q28_ActionTaken"></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label>29. Who provided assistance?</label>
+                    <div class="radio-group">
+                        <div class="radio-item"><input type="radio" id="q29-a" name="Q29_Assistance" value="INEC operator"><label for="q29-a">INEC operator</label></div>
+                        <div class="radio-item"><input type="radio" id="q29-b" name="Q29_Assistance" value="Technical support"><label for="q29-b">Technical support</label></div>
+                        <div class="radio-item"><input type="radio" id="q29-c" name="Q29_Assistance" value="No assistance"><label for="q29-c">No assistance</label></div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>30. Did accreditation continue after the problem?</label>
+                    <div class="radio-group">
+                        <div class="radio-item"><input type="radio" id="q30-yes" name="Q30_Continued" value="Yes"><label for="q30-yes">Yes</label></div>
+                        <div class="radio-item"><input type="radio" id="q30-no" name="Q30_Continued" value="No"><label for="q30-no">No</label></div>
+                        <div class="radio-item"><input type="radio" id="q30-na" name="Q30_Continued" value="Not Applicable"><label for="q30-na">Not Applicable</label></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ================= CITIZEN TURNOUT ================= -->
+            <section class="section">
+                <h2 class="section-title">Citizen turnout</h2>
+                <p class="section-note">Do not count observers, INEC staff or security personnel.</p>
+
+                <div class="form-group">
+                    <label for="q31">31. Number of citizens who arrived to participate</label>
+                    <input type="number" id="q31" name="Q31_Arrived" min="0" step="1">
+                </div>
+
+                <div class="form-group">
+                    <label for="q32">32. Number of citizens who completed a test accreditation</label>
+                    <input type="number" id="q32" name="Q32_Completed" min="0" step="1">
+                </div>
+
+                <div class="form-group">
+                    <label for="q33">33. Number of citizens who left before completing</label>
+                    <input type="number" id="q33" name="Q33_LeftBefore" min="0" step="1">
+                </div>
+
+                <div class="form-group">
+                    <label for="q34">34. Number of citizens waiting when observation ended</label>
+                    <input type="number" id="q34" name="Q34_WaitingAtEnd" min="0" step="1">
+                </div>
+
+                <div class="form-group">
+                    <label>35. How would you describe turnout?</label>
+                    <div class="radio-group">
+                        <div class="radio-item"><input type="radio" id="q35-low" name="Q35_Turnout" value="Low"><label for="q35-low">Low</label></div>
+                        <div class="radio-item"><input type="radio" id="q35-mod" name="Q35_Turnout" value="Moderate"><label for="q35-mod">Moderate</label></div>
+                        <div class="radio-item"><input type="radio" id="q35-high" name="Q35_Turnout" value="High"><label for="q35-high">High</label></div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>36. Did any citizen appear to leave because of delay or a technical problem?</label>
+                    <div class="radio-group">
+                        <div class="radio-item"><input type="radio" id="q36-yes" name="Q36_LeftDueToDelay" value="Yes"><label for="q36-yes">Yes</label></div>
+                        <div class="radio-item"><input type="radio" id="q36-no" name="Q36_LeftDueToDelay" value="No"><label for="q36-no">No</label></div>
+                        <div class="radio-item"><input type="radio" id="q36-nc" name="Q36_LeftDueToDelay" value="Not Clear"><label for="q36-nc">Not Clear</label></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ================= CITIZENS' PERCEPTION ================= -->
+            <section class="section">
+                <h2 class="section-title">Citizens&rsquo; perception of the process</h2>
+                <p class="section-note">
+                    Ask a few willing participants brief, neutral questions after their test. Participation is
+                    voluntary. Do not record names or contact details.
+                </p>
+
+                <div class="form-group">
+                    <label>37. Was the accreditation process easy to follow?</label>
+                    <div class="choice-grid">
+                        <label class="choice"><input type="radio" name="Q37_EasyToFollow" value="Positive"><span>Positive</span></label>
+                        <label class="choice"><input type="radio" name="Q37_EasyToFollow" value="Neutral / Unsure"><span>Neutral / Unsure</span></label>
+                        <label class="choice"><input type="radio" name="Q37_EasyToFollow" value="Negative"><span>Negative</span></label>
+                        <label class="choice"><input type="radio" name="Q37_EasyToFollow" value="No response"><span>No response</span></label>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>38. Was the time taken acceptable?</label>
+                    <div class="choice-grid">
+                        <label class="choice"><input type="radio" name="Q38_TimeAcceptable" value="Positive"><span>Positive</span></label>
+                        <label class="choice"><input type="radio" name="Q38_TimeAcceptable" value="Neutral / Unsure"><span>Neutral / Unsure</span></label>
+                        <label class="choice"><input type="radio" name="Q38_TimeAcceptable" value="Negative"><span>Negative</span></label>
+                        <label class="choice"><input type="radio" name="Q38_TimeAcceptable" value="No response"><span>No response</span></label>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>39. Did you feel the device recognised you correctly?</label>
+                    <div class="choice-grid">
+                        <label class="choice"><input type="radio" name="Q39_RecognisedCorrectly" value="Positive"><span>Positive</span></label>
+                        <label class="choice"><input type="radio" name="Q39_RecognisedCorrectly" value="Neutral / Unsure"><span>Neutral / Unsure</span></label>
+                        <label class="choice"><input type="radio" name="Q39_RecognisedCorrectly" value="Negative"><span>Negative</span></label>
+                        <label class="choice"><input type="radio" name="Q39_RecognisedCorrectly" value="No response"><span>No response</span></label>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>40. Overall, were you satisfied with the process?</label>
+                    <div class="choice-grid">
+                        <label class="choice"><input type="radio" name="Q40_Satisfied" value="Positive"><span>Positive</span></label>
+                        <label class="choice"><input type="radio" name="Q40_Satisfied" value="Neutral / Unsure"><span>Neutral / Unsure</span></label>
+                        <label class="choice"><input type="radio" name="Q40_Satisfied" value="Negative"><span>Negative</span></label>
+                        <label class="choice"><input type="radio" name="Q40_Satisfied" value="No response"><span>No response</span></label>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ================= OVERALL ASSESSMENT ================= -->
+            <section class="section">
+                <h2 class="section-title">Overall observer assessment</h2>
+
+                <div class="form-group">
+                    <label>41. Was the exercise generally orderly?</label>
+                    <div class="choice-grid">
+                        <label class="choice"><input type="radio" name="Q41_Orderly" value="Yes"><span>Yes</span></label>
+                        <label class="choice"><input type="radio" name="Q41_Orderly" value="No"><span>No</span></label>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>42. Did the operator appear confident using BVAS?</label>
+                    <div class="choice-grid">
+                        <label class="choice"><input type="radio" name="Q42_OperatorConfident" value="Yes"><span>Yes</span></label>
+                        <label class="choice"><input type="radio" name="Q42_OperatorConfident" value="No"><span>No</span></label>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>43. Was help available when a problem occurred?</label>
+                    <div class="choice-grid">
+                        <label class="choice"><input type="radio" name="Q43_HelpAvailable" value="Yes"><span>Yes</span></label>
+                        <label class="choice"><input type="radio" name="Q43_HelpAvailable" value="No"><span>No</span></label>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="q44">44. Most Important Findings/Comments</label>
+                    <textarea id="q44" name="Q44_Findings"></textarea>
+                </div>
+            </section>
+
+        </form>
+        <div id="status"></div>
+    </div>
+</div>
+
+<script>
+    // --- PASTE YOUR GOOGLE APPS SCRIPT URL HERE ---
+    const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzlFGR6B4qN0V9ytFxBmP4yaijNg286bkPROb-Kt4AMCYz-Ok1qn__n-gPHS-6py-YH/exec';
+
+    // Options for the biometric test grid (questions 10 - 17)
+    const genderOptions = ['Male', 'Female', 'Not Stated'];
+    const ageBandOptions = ['Under 25', '25-34', '35-44', '45-59', '60+', 'Not stated'];
+    const methodOptions = ['Finger', 'Face'];
+    const timeOptions = ['Under 10 seconds', '10-20 sec', '21-30 sec', '31-45 sec', '46-60 sec', '1-2 min', '2-3 min', '3-5 min', 'Over 5 min'];
+    const resultOptions = ['Pass', 'Fail'];
+
+    const TEST_COUNT = 10;
+
+    function buildSelect(name, options) {
+        const select = document.createElement('select');
+        select.name = name;
+        select.setAttribute('aria-label', name);
+        select.add(new Option('--', ''));
+        options.forEach(option => select.add(new Option(option, option)));
+        return select;
+    }
+
+    // ===== Hierarchical State > LGA > Ward > Polling Unit dropdowns =====
+    const PU_BASE = 'data/pu/';
+    const puCache = Object.create(null);
+    const stateSelect = document.getElementById('state');
+    const lgaSelect = document.getElementById('lga');
+    const wardSelect = document.getElementById('ward');
+    const puSelect = document.getElementById('polling-unit');
+    const puCodeInput = document.getElementById('polling-unit-code');
+    const puStatus = document.getElementById('pu-status');
+
+    function stateSlug(state) {
+        return state.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+    }
+
+    function resetSelect(select, placeholder) {
+        select.innerHTML = '';
+        select.add(new Option(placeholder, ''));
+        select.value = '';
+        select.disabled = true;
+    }
+
+    function showPuStatus(message, className) {
+        puStatus.textContent = message || '';
+        puStatus.className = 'pu-status' + (className ? ' ' + className : '');
+    }
+
+    // Loads data/pu/<state>.js once per state and caches the hierarchy
+    function loadStateData(state) {
+        const slug = stateSlug(state);
+        if (puCache[slug]) return Promise.resolve(puCache[slug]);
+
+        return new Promise((resolve, reject) => {
+            const script = document.createElement('script');
+            script.src = PU_BASE + slug + '.js';
+            script.onload = () => {
+                const data = (window.__PU_DATA || {})[state];
+                if (!data) {
+                    reject(new Error('No polling unit records found for ' + state));
+                    return;
+                }
+                puCache[slug] = data;
+                resolve(data);
+            };
+            script.onerror = () => reject(new Error('Could not load the polling unit list for ' + state));
+            document.body.appendChild(script);
+        });
+    }
+
+    stateSelect.addEventListener('change', () => {
+        const state = stateSelect.value;
+        resetSelect(lgaSelect, '-- Select LGA --');
+        resetSelect(wardSelect, '-- Select Ward --');
+        resetSelect(puSelect, '-- Select Polling Unit --');
+        puCodeInput.value = '';
+
+        if (!state) {
+            showPuStatus('');
+            return;
+        }
+
+        stateSelect.disabled = true;
+        showPuStatus('Loading LGAs and wards for ' + state + '\u2026', 'loading');
+
+        loadStateData(state)
+            .then(data => {
+                Object.keys(data).sort().forEach(lga => lgaSelect.add(new Option(lga, lga)));
+                lgaSelect.disabled = false;
+                showPuStatus(Object.keys(data).length + ' LGAs loaded. Select an LGA, then a ward.');
+            })
+            .catch(error => {
+                showPuStatus(error.message + '. Please reselect the state to retry.', 'failed');
+            })
+            .finally(() => {
+                stateSelect.disabled = false;
+            });
+    });
+
+    lgaSelect.addEventListener('change', () => {
+        const state = stateSelect.value;
+        const lga = lgaSelect.value;
+        resetSelect(wardSelect, '-- Select Ward --');
+        resetSelect(puSelect, '-- Select Polling Unit --');
+        puCodeInput.value = '';
+
+        if (!lga || !puCache[stateSlug(state)]) return;
+
+        const wards = Object.keys(puCache[stateSlug(state)][lga]).sort();
+        wards.forEach(ward => wardSelect.add(new Option(ward, ward)));
+        wardSelect.disabled = false;
+        showPuStatus(wards.length + ' wards in ' + lga + '.');
+    });
+
+    wardSelect.addEventListener('change', () => {
+        const state = stateSelect.value;
+        const lga = lgaSelect.value;
+        const ward = wardSelect.value;
+        resetSelect(puSelect, '-- Select Polling Unit --');
+        puCodeInput.value = '';
+
+        if (!ward) return;
+
+        const units = puCache[stateSlug(state)][lga][ward] || [];
+        units.forEach(([name, code]) => puSelect.add(new Option(name + ' (' + code + ')', name)));
+        puSelect.disabled = false;
+        showPuStatus(units.length + ' polling units in ' + ward + '.');
+    });
+
+    puSelect.addEventListener('change', () => {
+        const state = stateSelect.value;
+        const lga = lgaSelect.value;
+        const ward = wardSelect.value;
+        const name = puSelect.value;
+        const units = (puCache[stateSlug(state)] || {})[lga]?.[ward] || [];
+        const match = units.find(([puName]) => puName === name);
+        puCodeInput.value = match ? match[1] : '';
+    });
+
+    function resetLocationCascade() {
+        resetSelect(lgaSelect, '-- Select LGA --');
+        resetSelect(wardSelect, '-- Select Ward --');
+        resetSelect(puSelect, '-- Select Polling Unit --');
+        puCodeInput.value = '';
+        showPuStatus('');
+    }
+
+    // Build one collapsible card per participant (questions 10 - 17)
+    const TEST_FIELDS = [
+        ['Q10_Gender_T', '10. Participant gender', genderOptions],
+        ['Q11_AgeBand_T', '11. Age band', ageBandOptions],
+        ['Q12_FirstMethod_T', '12. First method used', methodOptions],
+        ['Q13_FirstTime_T', '13. First method time', timeOptions],
+        ['Q14_FirstResult_T', '14. Final result (1st method)', resultOptions],
+        ['Q15_SecondMethod_T', '15. Second method used', methodOptions],
+        ['Q16_SecondTime_T', '16. Second method time', timeOptions],
+        ['Q17_SecondResult_T', '17. Final result (2nd method)', resultOptions]
+    ];
+
+    function refreshTestCard(card) {
+        const selects = card.querySelectorAll('select');
+        let filled = 0;
+        selects.forEach(select => {
+            if (select.value) filled++;
+        });
+        card.querySelector('.test-count').textContent = filled + ' of ' + selects.length + ' recorded';
+        card.classList.toggle('complete', filled === selects.length);
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        const cards = document.getElementById('biometric-rows');
+
+        for (let test = 1; test <= TEST_COUNT; test++) {
+            const card = document.createElement('details');
+            card.className = 'test-card';
+            if (test === 1) card.open = true;
+
+            const summary = document.createElement('summary');
+            const title = document.createElement('span');
+            title.textContent = 'Test ' + test;
+            const count = document.createElement('span');
+            count.className = 'test-count';
+            count.textContent = '0 of ' + TEST_FIELDS.length + ' recorded';
+            summary.appendChild(title);
+            summary.appendChild(count);
+            card.appendChild(summary);
+
+            const fields = document.createElement('div');
+            fields.className = 'test-fields';
+
+            TEST_FIELDS.forEach(([prefix, labelText, options]) => {
+                const field = document.createElement('div');
+                field.className = 'test-field';
+
+                const name = prefix + test;
+                const id = name.toLowerCase();
+                const label = document.createElement('label');
+                label.htmlFor = id;
+                label.textContent = labelText;
+
+                const select = buildSelect(name, options);
+                select.id = id;
+                select.setAttribute('aria-label', labelText);
+
+                field.appendChild(label);
+                field.appendChild(select);
+                fields.appendChild(field);
+            });
+
+            card.appendChild(fields);
+            card.addEventListener('change', () => refreshTestCard(card));
+            cards.appendChild(card);
+        }
+    });
+
+    const form = document.getElementById('monitorForm');
+    const statusDiv = document.getElementById('status');
+
+    // Handle form submission
+    form.addEventListener('submit', (e) => {
+        e.preventDefault();
+
+        if (SCRIPT_URL === 'PASTE_YOUR_WEB_APP_URL_HERE') {
+            statusDiv.textContent = 'Error: Please configure the Google Script URL first.';
+            statusDiv.className = 'error';
+            return;
+        }
+
+        const missing = missingCoreField();
+        if (missing) {
+            showStep(0);
+            statusDiv.textContent = missing.message;
+            statusDiv.className = 'error';
+            missing.el.focus();
+            return;
+        }
+
+        setSubmitDisabled(true);
+        const submittedStep = currentStep;
+        statusDiv.textContent = 'Submitting...';
+        statusDiv.className = 'submitting';
+
+        const formData = new FormData(form);
+
+        fetch(SCRIPT_URL, {
+            method: 'POST',
+            body: formData
+        })
+        .then(res => res.json())
+        .then(data => {
+            if (data.result === 'success') {
+                resetStep(submittedStep);
+                showStep(0);
+                statusDiv.textContent = submittedStep > 0
+                    ? 'Report submitted successfully! Choose your next section below.'
+                    : 'Report submitted successfully! Choose a section below to continue.';
+                statusDiv.className = 'success';
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            } else {
+                throw new Error(data.error || 'Unknown error');
+            }
+        })
+        .catch(error => {
+            statusDiv.textContent = 'Error: Could not submit report. ' + error.message;
+            statusDiv.className = 'error';
+        })
+        .finally(() => {
+            setSubmitDisabled(false);
+            setTimeout(() => { statusDiv.textContent = ''; }, 5000);
+        });
+    });
+
+    // ===== Optional sections (pick a section, fill it, submit) =====
+    const stepBar = document.getElementById('step-bar');
+    const sectionPicker = document.getElementById('section-picker');
+    const stepProgress = document.getElementById('step-progress');
+    const sections = Array.from(form.querySelectorAll(':scope > .section'));
+
+    // The first two sections (consent, email, state, LGA, ward and polling unit) always travel together.
+    const CORE_SECTION_COUNT = 2;
+    const STEP_LABELS = [
+        'Observer & location',
+        'BVAS readiness',
+        'Biometric tests',
+        'IReV upload',
+        'Incident log',
+        'Citizen turnout',
+        'Perception',
+        'Overall assessment'
+    ];
+
+    const stepGroups = STEP_LABELS.map(label => ({ label, sections: [] }));
+    sections.forEach((section, index) => {
+        const stepIndex = index < CORE_SECTION_COUNT ? 0 : index - CORE_SECTION_COUNT + 1;
+        if (stepGroups[stepIndex]) stepGroups[stepIndex].sections.push(section);
+    });
+
+    let currentStep = 0;
+    const pickerInputs = [];
+
+    const coreFields = [
+        { el: document.getElementById('consent'), message: 'Please confirm the data protection statement.' },
+        { el: document.getElementById('email'), message: 'Please enter your email address.' },
+        { el: document.getElementById('state'), message: 'Please select your state.' },
+        { el: document.getElementById('lga'), message: 'Please select your LGA.' },
+        { el: document.getElementById('ward'), message: 'Please select your ward.' },
+        { el: document.getElementById('polling-unit'), message: 'Please select your polling unit.' }
+    ];
+
+    function missingCoreField() {
+        for (const field of coreFields) {
+            const el = field.el;
+            if (el.type === 'checkbox') {
+                if (!el.checked) return field;
+            } else if (!el.value) {
+                return field;
+            } else if (!el.checkValidity()) {
+                return { el, message: 'Please enter a valid email address.' };
+            }
+        }
+        return null;
+    }
+
+    function isStepComplete(index) {
+        const groups = new Map();
+        stepGroups[index].sections.forEach(section => {
+            section.querySelectorAll('input[name], select[name], textarea[name]').forEach(el => {
+                if (el.type === 'hidden') return;
+                if (!groups.has(el.name)) groups.set(el.name, []);
+                groups.get(el.name).push(el);
+            });
+        });
+
+        let total = 0;
+        let filled = 0;
+        groups.forEach(els => {
+            total++;
+            const first = els[0];
+            if (first.type === 'radio' || first.type === 'checkbox') {
+                if (els.some(el => el.checked)) filled++;
+            } else if (first.value.trim()) {
+                filled++;
+            }
+        });
+        return total > 0 && filled === total;
+    }
+
+    function renderNav() {
+        pickerInputs.forEach((input, index) => {
+            const option = input.closest('.picker-option');
+            const done = index > 0 && isStepComplete(index);
+            input.checked = index === currentStep;
+            option.classList.toggle('is-done', done);
+            option.classList.toggle('is-current', index === currentStep);
+            option.querySelector('.picker-state').textContent = index === 0
+                ? 'Required'
+                : (done ? '\u2713 Completed' : 'Not started');
+        });
+
+        stepProgress.textContent = 'Section ' + (currentStep + 1) + ' of ' + stepGroups.length +
+            ' \u00b7 ' + stepGroups[currentStep].label +
+            (currentStep === 0 ? ' (required)' : ' (optional)');
+    }
+
+    function showStep(index, scroll) {
+        currentStep = Math.min(Math.max(index, 0), stepGroups.length - 1);
+        stepGroups.forEach((step, stepIndex) => {
+            step.sections.forEach(section => section.classList.toggle('active', stepIndex === currentStep));
+        });
+        renderNav();
+        if (scroll) stepBar.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function resetStep(index) {
+        if (index < 1) return;
+        stepGroups[index].sections.forEach(section => {
+            section.querySelectorAll('input, select, textarea').forEach(el => {
+                if (el.type === 'hidden') return;
+                if (el.type === 'radio' || el.type === 'checkbox') {
+                    el.checked = false;
+                } else {
+                    el.value = '';
+                }
+            });
+        });
+        document.querySelectorAll('#biometric-rows .test-card').forEach(refreshTestCard);
+    }
+
+    function setSubmitDisabled(disabled) {
+        document.querySelectorAll('.submit-btn').forEach(btn => { btn.disabled = disabled; });
+    }
+
+    function buildNav() {
+        stepGroups.forEach((step, index) => {
+            const option = document.createElement('label');
+            option.className = 'picker-option';
+
+            const input = document.createElement('input');
+            input.type = 'radio';
+            input.value = String(index);
+            input.setAttribute('aria-label', (index + 1) + '. ' + step.label);
+
+            const text = document.createElement('span');
+            text.className = 'picker-text';
+            text.textContent = (index + 1) + '. ' + step.label;
+
+            const state = document.createElement('span');
+            state.className = 'picker-state';
+
+            option.appendChild(input);
+            option.appendChild(text);
+            option.appendChild(state);
+
+            input.addEventListener('change', () => showStep(index, true));
+            sectionPicker.appendChild(option);
+            pickerInputs.push(input);
+        });
+    }
+
+    function buildFooters() {
+        stepGroups.forEach((step, index) => {
+            const footer = document.createElement('div');
+            footer.className = 'step-footer';
+
+            if (index > 0) {
+                const back = document.createElement('button');
+                back.type = 'button';
+                back.className = 'btn-back';
+                back.textContent = 'Back';
+                back.addEventListener('click', () => showStep(index - 1, true));
+                footer.appendChild(back);
+            }
+
+            if (index < stepGroups.length - 1) {
+                const next = document.createElement('button');
+                next.type = 'button';
+                next.className = 'btn-next';
+                next.textContent = 'Next section';
+                next.addEventListener('click', () => {
+                    if (index === 0) {
+                        const missing = missingCoreField();
+                        if (missing) {
+                            statusDiv.textContent = missing.message;
+                            statusDiv.className = 'error';
+                            missing.el.focus();
+                            return;
+                        }
+                    }
+                    showStep(index + 1, true);
+                });
+                footer.appendChild(next);
+            }
+
+            const submit = document.createElement('button');
+            submit.type = 'submit';
+            submit.className = 'btn-submit submit-btn';
+            submit.textContent = index === stepGroups.length - 1 ? 'Submit report' : 'Submit now';
+            footer.appendChild(submit);
+
+            step.sections[step.sections.length - 1].appendChild(footer);
+        });
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        form.classList.add('js-steps');
+        buildNav();
+        buildFooters();
+        showStep(0);
+        form.addEventListener('input', renderNav);
+        form.addEventListener('change', renderNav);
+    });
+
+</script>
+</body>
+</html>
