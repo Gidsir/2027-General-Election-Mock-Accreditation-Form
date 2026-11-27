@@ -275,7 +275,8 @@ function participantRows(data) {
   const rows = [];
 
   for (let test = 1; test <= maxTest; test++) {
-    const values = { __TestNumber: test };
+    // Written as text ("Test 2") so it reads as a label, not a quantity to add up.
+    const values = { __TestNumber: 'Test ' + test };
     IDENTITY_COLUMNS.forEach(function (pair) {
       values[pair[0]] = data[pair[0]] || '';
     });
