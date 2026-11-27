@@ -11,6 +11,10 @@
             box-sizing: border-box;
         }
 
+        [hidden] {
+            display: none !important;
+        }
+
         body {
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
             background: linear-gradient(135deg, #010834 0%, #290345 100%);
@@ -489,15 +493,15 @@
             }
 
             .form-header {
-                padding: 22px 16px;
+                padding: 25px 20px;
             }
 
             .form-header h1 {
-                font-size: 21px;
+                font-size: 20px;
             }
 
             .form-body {
-                padding: 22px 16px;
+                padding: 22px;
             }
 
             .select-row,
@@ -515,12 +519,20 @@
             textarea {
                 font-size: 16px;
             }
+
+            .logo-container img {
+                max-width: 210px;
+            }
+
+            label, legend {
+                font-size: 15px;
+            }
         }
 
         button {
             width: 100%;
             padding: 16px;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background: #2563eb;
             color: white;
             border: none;
             border-radius: 8px;
@@ -528,13 +540,14 @@
             font-weight: 600;
             cursor: pointer;
             transition: all 0.3s ease;
-            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.4);
             margin-top: 10px;
         }
 
         button:hover:not(:disabled) {
             transform: translateY(-2px);
-            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.5);
+            background: #1d4ed8;
+            box-shadow: 0 6px 20px rgba(37, 99, 235, 0.5);
         }
 
         button:active:not(:disabled) {
@@ -575,27 +588,6 @@
             border: 2px solid #4299e1;
         }
 
-        @media (max-width: 600px) {
-            .form-body {
-                padding: 22px;
-            }
-
-            .form-header {
-                padding: 25px 20px;
-            }
-
-            .form-header h1 {
-                font-size: 20px;
-            }
-
-            .logo-container img {
-                max-width: 210px;
-            }
-
-            label, legend {
-                font-size: 15px;
-            }
-        }
     </style>
 </head>
 <body>
@@ -733,6 +725,7 @@
                         here, with these details kept, to pick the next one.
                     </p>
                 </div>
+
             </section>
 
             <!-- ================= BVAS READINESS ================= -->
@@ -780,9 +773,11 @@
             <section class="section">
                 <h2 class="section-title">Biometric method, timing and outcome</h2>
                 <p class="section-note">
-                    Record up to ten test participants, or the number permitted by INEC. Measure the time for
-                    each method from the moment the voter stands before the operator until BVAS accredits the
-                    voter or the attempt fails. If the operator changes method, record the second method separately.
+                    Record one test participant. Measure the time for each method from the moment the voter
+                    stands before the operator until BVAS accredits the voter or the attempt fails. If the
+                    operator changes method, record the second method separately. The second method and final
+                    result fields are enabled only when the first method, its result and its time are recorded
+                    and the result is <strong>Fail</strong>.
                 </p>
 
                 <div class="form-group">
@@ -806,12 +801,11 @@
                     <label>18. Did the BVAS successfully upload the completed Form EC8A to the IReV Portal?</label>
                     <div class="radio-group">
                         <div class="radio-item"><input type="radio" id="q18-yes" name="Q18_UploadSuccess" value="Yes"><label for="q18-yes">Yes</label></div>
-                        <div class="radio-item"><input type="radio" id="q18-dnu" name="Q18_UploadSuccess" value="Did Not Upload"><label for="q18-dnu">Did Not Upload</label></div>
                         <div class="radio-item"><input type="radio" id="q18-no" name="Q18_UploadSuccess" value="No"><label for="q18-no">No</label></div>
                     </div>
                 </div>
 
-                <div class="form-group">
+                <div class="form-group conditional" id="group-q19" hidden>
                     <label>19. If yes, was the upload completed on the first attempt?</label>
                     <div class="radio-group">
                         <div class="radio-item"><input type="radio" id="q19-yes" name="Q19_FirstAttempt" value="Yes"><label for="q19-yes">Yes</label></div>
@@ -819,12 +813,12 @@
                     </div>
                 </div>
 
-                <div class="form-group">
+                <div class="form-group conditional" id="group-q20" hidden>
                     <label for="q20">20. If no, how many attempts were made before the upload succeeded?</label>
                     <input type="number" id="q20" name="Q20_Attempts" min="0" step="1">
                 </div>
 
-                <div class="form-group">
+                <div class="form-group conditional" id="group-q21" hidden>
                     <label for="q21">21. If the upload failed, what reason was given by the presiding officer?</label>
                     <select id="q21" name="Q21_FailureReason">
                         <option value="">-- Select reason --</option>
@@ -837,7 +831,7 @@
                     </select>
                 </div>
 
-                <div class="form-group">
+                <div class="form-group conditional" id="group-q22" hidden>
                     <label>22. Was the upload eventually successful?</label>
                     <div class="radio-group">
                         <div class="radio-item"><input type="radio" id="q22-yes" name="Q22_EventuallySuccessful" value="Yes"><label for="q22-yes">Yes</label></div>
@@ -845,7 +839,7 @@
                     </div>
                 </div>
 
-                <div class="form-group">
+                <div class="form-group conditional" id="group-q23" hidden>
                     <label>23. If the upload was successful, how long did it take from the first upload attempt?</label>
                     <div class="checkbox-list">
                         <div class="checkbox-item"><input type="checkbox" id="q23-a" name="Q23_UploadDuration" value="Less than 5 minutes"><label for="q23-a">Less than 5 minutes</label></div>
@@ -874,17 +868,17 @@
                     </div>
                 </div>
 
-                <div class="form-group">
+                <div class="form-group conditional" id="group-q25" hidden>
                     <label for="q25">25. What happened?</label>
                     <textarea id="q25" name="Q25_WhatHappened"></textarea>
                 </div>
 
-                <div class="form-group">
+                <div class="form-group conditional" id="group-q26" hidden>
                     <label for="q26">26. Time it happened</label>
                     <input type="time" id="q26" name="Q26_IncidentTime">
                 </div>
 
-                <div class="form-group">
+                <div class="form-group conditional" id="group-q27" hidden>
                     <label>27. How long was accreditation affected? (in minutes)</label>
                     <div class="choice-grid">
                         <label class="choice"><input type="radio" name="Q27_Duration" value="Under 1 min"><span>Under 1 min</span></label>
@@ -897,12 +891,12 @@
                     </div>
                 </div>
 
-                <div class="form-group">
+                <div class="form-group conditional" id="group-q28" hidden>
                     <label for="q28">28. Action taken to resolve the issue</label>
                     <textarea id="q28" name="Q28_ActionTaken"></textarea>
                 </div>
 
-                <div class="form-group">
+                <div class="form-group conditional" id="group-q29" hidden>
                     <label>29. Who provided assistance?</label>
                     <div class="radio-group">
                         <div class="radio-item"><input type="radio" id="q29-a" name="Q29_Assistance" value="INEC operator"><label for="q29-a">INEC operator</label></div>
@@ -911,7 +905,7 @@
                     </div>
                 </div>
 
-                <div class="form-group">
+                <div class="form-group conditional" id="group-q30" hidden>
                     <label>30. Did accreditation continue after the problem?</label>
                     <div class="radio-group">
                         <div class="radio-item"><input type="radio" id="q30-yes" name="Q30_Continued" value="Yes"><label for="q30-yes">Yes</label></div>
@@ -1064,7 +1058,10 @@
     const timeOptions = ['Under 10 seconds', '10-20 sec', '21-30 sec', '31-45 sec', '46-60 sec', '1-2 min', '2-3 min', '3-5 min', 'Over 5 min'];
     const resultOptions = ['Pass', 'Fail'];
 
-    const TEST_COUNT = 3;
+    // The biometric card holds one participant at a time. After a successful
+    // submission it advances to the next test number, so the next participant's
+    // answers are written into their own column block (Test 1, Test 2, ...).
+    const TEST_NUMBER_KEY = 'kdiMockAccreditationTestNumber';
 
     function buildSelect(name, options) {
         const select = document.createElement('select');
@@ -1145,7 +1142,10 @@
                 showPuStatus(Object.keys(data).length + ' LGAs loaded. Select an LGA, then a ward.');
             })
             .catch(error => {
-                showPuStatus(error.message + '. Please reselect the state to retry.', 'failed');
+                // Clear the choice so picking the same state fires `change` again.
+                stateSelect.value = '';
+                resetLocationCascade();
+                showPuStatus(error.message + '. Please select the state again to retry.', 'failed');
             })
             .finally(() => {
                 stateSelect.disabled = false;
@@ -1159,9 +1159,10 @@
         resetSelect(puSelect, '-- Select Polling Unit --');
         puCodeInput.value = '';
 
-        if (!lga || !puCache[stateSlug(state)]) return;
+        const stateData = puCache[stateSlug(state)];
+        if (!lga || !stateData || !stateData[lga]) return;
 
-        const wards = Object.keys(puCache[stateSlug(state)][lga]).sort();
+        const wards = Object.keys(stateData[lga]).sort();
         wards.forEach(ward => wardSelect.add(new Option(ward, ward)));
         wardSelect.disabled = false;
         showPuStatus(wards.length + ' wards in ' + lga + '.');
@@ -1176,7 +1177,8 @@
 
         if (!ward) return;
 
-        const units = puCache[stateSlug(state)][lga][ward] || [];
+        const stateData = puCache[stateSlug(state)];
+        const units = (stateData && stateData[lga] && stateData[lga][ward]) || [];
         units.forEach(([name, code]) => puSelect.add(new Option(name + ' (' + code + ')', name)));
         puSelect.disabled = false;
         showPuStatus(units.length + ' polling units in ' + ward + '.');
@@ -1205,72 +1207,202 @@
         ['Q10_Gender_T', '10. Participant gender', genderOptions],
         ['Q11_AgeBand_T', '11. Age band', ageBandOptions],
         ['Q12_FirstMethod_T', '12. First method used', methodOptions],
-        ['Q13_FirstTime_T', '13. First method time', timeOptions],
         ['Q14_FirstResult_T', '14. Final result (1st method)', resultOptions],
+        ['Q13_FirstTime_T', '13. First method time', timeOptions],
         ['Q15_SecondMethod_T', '15. Second method used', methodOptions],
         ['Q16_SecondTime_T', '16. Second method time', timeOptions],
         ['Q17_SecondResult_T', '17. Final result (2nd method)', resultOptions]
     ];
 
+    function testSelect(card, key) {
+        return card.querySelector('select[name="' + key + card.dataset.test + '"]');
+    }
+
+    function updateTestLogic(card) {
+        const firstMethod = testSelect(card, 'Q12_FirstMethod_T');
+        const firstTime = testSelect(card, 'Q13_FirstTime_T');
+        const firstResult = testSelect(card, 'Q14_FirstResult_T');
+        const secondMethod = testSelect(card, 'Q15_SecondMethod_T');
+        const secondTime = testSelect(card, 'Q16_SecondTime_T');
+        const secondResult = testSelect(card, 'Q17_SecondResult_T');
+
+        const firstMethodSet = Boolean(firstMethod.value);
+
+        // Fields appear in this order: method, result, time. A later answer cannot
+        // stay recorded once the answer before it is cleared.
+        if (!firstMethodSet) firstResult.value = '';
+        const firstResultSet = Boolean(firstResult.value);
+        if (!firstResultSet) firstTime.value = '';
+
+        const firstTimeSet = Boolean(firstTime.value);
+
+        // The second attempt is only relevant when the first attempt was used and failed.
+        const secondUnlocked = firstMethodSet && firstResultSet && firstResult.value === 'Fail' && firstTimeSet;
+        if (!secondUnlocked) secondMethod.value = '';
+        if (!secondMethod.value) secondTime.value = '';
+        if (!secondTime.value) secondResult.value = '';
+
+        firstResult.disabled = !firstMethodSet;
+        firstTime.disabled = !(firstMethodSet && firstResultSet);
+        secondMethod.disabled = !secondUnlocked;
+        secondTime.disabled = !(secondUnlocked && Boolean(secondMethod.value));
+        secondResult.disabled = !(secondUnlocked && Boolean(secondMethod.value) && Boolean(secondTime.value));
+
+        refreshTestCard(card);
+    }
+
     function refreshTestCard(card) {
-        const selects = card.querySelectorAll('select');
+        // Disabled fields are not applicable to this participant, so they do not count.
+        const selects = Array.from(card.querySelectorAll('select')).filter(select => !select.disabled);
         let filled = 0;
         selects.forEach(select => {
             if (select.value) filled++;
         });
         card.querySelector('.test-count').textContent = filled + ' of ' + selects.length + ' recorded';
-        card.classList.toggle('complete', filled === selects.length);
+        card.classList.toggle('complete', selects.length > 0 && filled === selects.length);
     }
 
-    document.addEventListener('DOMContentLoaded', () => {
+    let testNumber = readTestNumber();
+
+    function readTestNumber() {
+        try {
+            const saved = parseInt(sessionStorage.getItem(TEST_NUMBER_KEY), 10);
+            if (saved > 0) return saved;
+        } catch (ignored) {}
+        return 1;
+    }
+
+    function saveTestNumber() {
+        try { sessionStorage.setItem(TEST_NUMBER_KEY, String(testNumber)); } catch (ignored) {}
+    }
+
+    // Moves the card on to the next participant and returns the new test number.
+    function advanceTestNumber() {
+        testNumber++;
+        saveTestNumber();
+        buildTestCards();
+        return testNumber;
+    }
+
+    function buildTestCards() {
         const cards = document.getElementById('biometric-rows');
+        cards.innerHTML = '';
 
-        for (let test = 1; test <= TEST_COUNT; test++) {
-            const card = document.createElement('details');
-            card.className = 'test-card';
-            if (test === 1) card.open = true;
+        const card = document.createElement('details');
+        card.className = 'test-card';
+        card.dataset.test = String(testNumber);
+        card.open = true;
 
-            const summary = document.createElement('summary');
-            const title = document.createElement('span');
-            const TEST_LABELS = ['First', 'Second', 'Final'];
-            title.textContent = TEST_LABELS[test - 1];
-            const count = document.createElement('span');
-            count.className = 'test-count';
-            count.textContent = '0 of ' + TEST_FIELDS.length + ' recorded';
-            summary.appendChild(title);
-            summary.appendChild(count);
-            card.appendChild(summary);
+        const summary = document.createElement('summary');
+        const title = document.createElement('span');
+        title.textContent = 'Test ' + testNumber;
+        const count = document.createElement('span');
+        count.className = 'test-count';
+        count.textContent = '0 of ' + TEST_FIELDS.length + ' recorded';
+        summary.appendChild(title);
+        summary.appendChild(count);
+        card.appendChild(summary);
 
-            const fields = document.createElement('div');
-            fields.className = 'test-fields';
+        const fields = document.createElement('div');
+        fields.className = 'test-fields';
 
-            TEST_FIELDS.forEach(([prefix, labelText, options]) => {
-                const field = document.createElement('div');
-                field.className = 'test-field';
+        TEST_FIELDS.forEach(([prefix, labelText, options]) => {
+            const field = document.createElement('div');
+            field.className = 'test-field';
 
-                const name = prefix + test;
-                const id = name.toLowerCase();
-                const label = document.createElement('label');
-                label.htmlFor = id;
-                label.textContent = labelText;
+            const name = prefix + testNumber;
+            const id = name.toLowerCase();
+            const label = document.createElement('label');
+            label.htmlFor = id;
+            label.textContent = labelText;
 
-                const select = buildSelect(name, options);
-                select.id = id;
-                select.setAttribute('aria-label', labelText);
+            const select = buildSelect(name, options);
+            select.id = id;
+            select.setAttribute('aria-label', labelText);
 
-                field.appendChild(label);
-                field.appendChild(select);
-                fields.appendChild(field);
-            });
+            field.appendChild(label);
+            field.appendChild(select);
+            fields.appendChild(field);
+        });
 
-            card.appendChild(fields);
-            card.addEventListener('change', () => refreshTestCard(card));
-            cards.appendChild(card);
-        }
-    });
+        card.appendChild(fields);
+        card.addEventListener('change', () => updateTestLogic(card));
+        cards.appendChild(card);
+        updateTestLogic(card);
+    }
 
     const form = document.getElementById('monitorForm');
     const statusDiv = document.getElementById('status');
+
+    // ===== Conditional follow-up questions =====
+    // These groups stay hidden until the controlling answer makes them relevant.
+    const conditionalGroups = {
+        q19: document.getElementById('group-q19'),
+        q20: document.getElementById('group-q20'),
+        q21: document.getElementById('group-q21'),
+        q22: document.getElementById('group-q22'),
+        q23: document.getElementById('group-q23'),
+        q25: document.getElementById('group-q25'),
+        q26: document.getElementById('group-q26'),
+        q27: document.getElementById('group-q27'),
+        q28: document.getElementById('group-q28'),
+        q29: document.getElementById('group-q29'),
+        q30: document.getElementById('group-q30')
+    };
+
+    function checkedValue(name) {
+        const checked = form.querySelector('input[name="' + name + '"]:checked');
+        return checked ? checked.value : '';
+    }
+
+    function clearConditionalGroup(group) {
+        group.querySelectorAll('input, select, textarea').forEach(el => {
+            if (el.type === 'radio' || el.type === 'checkbox') {
+                el.checked = false;
+            } else {
+                el.value = '';
+            }
+        });
+    }
+
+    function toggleConditional(key, visible) {
+        const group = conditionalGroups[key];
+        if (!group) return;
+
+        if (visible) {
+            group.hidden = false;
+        } else {
+            // Clear answers when a follow-up stops applying so stale data is not submitted.
+            clearConditionalGroup(group);
+            group.hidden = true;
+        }
+    }
+
+    function updateConditionals() {
+        const upload = checkedValue('Q18_UploadSuccess');
+        const firstAttempt = checkedValue('Q19_FirstAttempt');
+        const eventuallySuccessful = checkedValue('Q22_EventuallySuccessful');
+        const problemOccurred = checkedValue('Q24_ProblemOccurred');
+
+        // IReV upload follow-ups
+        toggleConditional('q19', upload === 'Yes');
+        toggleConditional('q20', upload === 'Yes' && firstAttempt === 'No');
+        toggleConditional('q21', upload === 'No');
+        toggleConditional('q22', upload === 'No');
+        // Q23 (upload duration) waits until Q19 has been answered, so it does not
+        // appear the moment the upload question is answered "Yes".
+        toggleConditional('q23', (upload === 'Yes' && firstAttempt !== '') ||
+            (upload === 'No' && eventuallySuccessful === 'Yes'));
+
+        // Incident log follow-ups
+        const hasProblem = problemOccurred === 'Yes';
+        toggleConditional('q25', hasProblem);
+        toggleConditional('q26', hasProblem);
+        toggleConditional('q27', hasProblem);
+        toggleConditional('q28', hasProblem);
+        toggleConditional('q29', hasProblem);
+        toggleConditional('q30', hasProblem);
+    }
 
     // One Response ID per browser session: every section submitted in this sitting shares it,
     // so rows in the separate sheet tabs can be matched up.
@@ -1324,11 +1456,18 @@
         .then(res => res.json())
         .then(data => {
             if (data.result === 'success') {
+                const advancedTest = submittedStep === BIOMETRIC_STEP ? advanceTestNumber() : 0;
                 resetStep(submittedStep);
                 showStep(0);
-                statusDiv.textContent = submittedStep > 0
-                    ? 'Report submitted successfully! Choose your next section below.'
-                    : 'Report submitted successfully! Choose a section below to continue.';
+                if (advancedTest) {
+                    statusDiv.textContent = 'Test ' + (advancedTest - 1) +
+                        ' submitted successfully! The card is now Test ' + advancedTest +
+                        ' for the next participant. Choose your next section below.';
+                } else {
+                    statusDiv.textContent = submittedStep > 0
+                        ? 'Report submitted successfully! Choose your next section below.'
+                        : 'Report submitted successfully! Choose a section below to continue.';
+                }
                 statusDiv.className = 'success';
                 window.scrollTo({ top: 0, behavior: 'smooth' });
             } else {
@@ -1364,6 +1503,9 @@
         'Overall assessment'
     ];
 
+    // Submitting this section moves the biometric card on to the next test number.
+    const BIOMETRIC_STEP = STEP_LABELS.indexOf('Biometric tests');
+
     const stepGroups = STEP_LABELS.map(label => ({ label, sections: [] }));
     sections.forEach((section, index) => {
         const stepIndex = index < CORE_SECTION_COUNT ? 0 : index - CORE_SECTION_COUNT + 1;
@@ -1375,7 +1517,7 @@
 
     const coreFields = [
         { el: document.getElementById('consent'), message: 'Please confirm the data protection statement.' },
-        { el: document.getElementById('email'), message: 'Please enter your email address.' },
+        { el: document.getElementById('email'), message: 'Please enter your email address.', invalidMessage: 'That email address does not look right. Please check it, for example name@example.com.' },
         { el: document.getElementById('state'), message: 'Please select your state.' },
         { el: document.getElementById('lga'), message: 'Please select your LGA.' },
         { el: document.getElementById('ward'), message: 'Please select your ward.' },
@@ -1390,7 +1532,8 @@
             } else if (!el.value) {
                 return field;
             } else if (!el.checkValidity()) {
-                return { el, message: 'Please enter a valid email address.' };
+                // Each field keeps its own wording instead of one shared message.
+                return { el, message: field.invalidMessage || field.message };
             }
         }
         return null;
@@ -1400,7 +1543,8 @@
         const groups = new Map();
         stepGroups[index].sections.forEach(section => {
             section.querySelectorAll('input[name], select[name], textarea[name]').forEach(el => {
-                if (el.type === 'hidden') return;
+                if (el.type === 'hidden' || el.disabled) return;
+                if (el.closest('[hidden]')) return;
                 if (!groups.has(el.name)) groups.set(el.name, []);
                 groups.get(el.name).push(el);
             });
@@ -1458,7 +1602,8 @@
                 }
             });
         });
-        document.querySelectorAll('#biometric-rows .test-card').forEach(refreshTestCard);
+        document.querySelectorAll('#biometric-rows .test-card').forEach(updateTestLogic);
+        updateConditionals();
     }
 
     function setSubmitDisabled(disabled) {
@@ -1536,13 +1681,20 @@
         });
     }
 
+    function handleFormChange() {
+        updateConditionals();
+        renderNav();
+    }
+
     document.addEventListener('DOMContentLoaded', () => {
+        buildTestCards();
         form.classList.add('js-steps');
         buildNav();
         buildFooters();
+        updateConditionals();
         showStep(0);
-        form.addEventListener('input', renderNav);
-        form.addEventListener('change', renderNav);
+        form.addEventListener('input', handleFormChange);
+        form.addEventListener('change', handleFormChange);
     });
 
 </script>

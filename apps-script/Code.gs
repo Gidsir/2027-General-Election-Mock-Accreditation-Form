@@ -8,7 +8,7 @@
  *
  * Every row carries the shared observer fields (Response ID, time, email, state, LGA,
  * ward, polling unit, observation time) so rows can be matched across tabs by Response ID.
- * The form sends one Result ID per browser session, so all sections filled in one sitting
+ * The form sends one Response ID per browser session, so all sections filled in one sitting
  * share the same ID.
  *
  * SETUP (about two minutes)
@@ -65,8 +65,8 @@ const TEST_QUESTIONS = [
   ['Q10_Gender_T', '10. Participant gender'],
   ['Q11_AgeBand_T', '11. Age band'],
   ['Q12_FirstMethod_T', '12. First method used'],
-  ['Q13_FirstTime_T', '13. First method time'],
   ['Q14_FirstResult_T', '14. Final result (first method)'],
+  ['Q13_FirstTime_T', '13. First method time'],
   ['Q15_SecondMethod_T', '15. Second method used'],
   ['Q16_SecondTime_T', '16. Second method time'],
   ['Q17_SecondResult_T', '17. Final result (second method)']
@@ -114,14 +114,18 @@ const ASSESSMENT_COLUMNS = [
   ['Q44_Findings', '44. Most important findings / comments']
 ];
 
-const TEST_COUNT = 3;
+// The form numbers biometric tests per submission (Test 1, Test 2, ...). Columns
+// for a higher test number are appended the first time one arrives, so Test 2,
+// Test 3 and so on need no setup on the sheet side.
+const DEFAULT_TEST_COUNT = 1;
 
 // One tab per section. `core` marks the tab used when a submission carries no
 // optional-section answers (consent, email, location and BVAS device ID).
+// `tests` marks the biometric tab, whose columns depend on the test number.
 const TABS = [
   { name: 'Observer & Location', core: true, columns: OBSERVER_COLUMNS },
   { name: 'BVAS Readiness', columns: READINESS_COLUMNS },
-  { name: 'Biometric Tests', columns: testColumns() },
+  { name: 'Biometric Tests', tests: true },
   { name: 'IReV Upload', columns: UPLOAD_COLUMNS },
   { name: 'Incident Log', columns: INCIDENT_COLUMNS },
   { name: 'Citizen Turnout', columns: TURNOUT_COLUMNS },
@@ -133,10 +137,10 @@ const TABS = [
 // Column helpers
 // ---------------------------------------------------------------------------
 
-/** Q10_Gender_T1 ... Q17_SecondResult_T3, grouped by test number (First, Second, Final). */
-function testKeys() {
+/** Q10_Gender_T1 ... Q17_SecondResult_T1, grouped by test number. */
+function testKeys(maxTest) {
   const keys = [];
-  for (let test = 1; test <= TEST_COUNT; test++) {
+  for (let test = 1; test <= (maxTest || DEFAULT_TEST_COUNT); test++) {
     TEST_QUESTIONS.forEach(function (question) {
       keys.push(question[0] + test);
     });
@@ -145,20 +149,41 @@ function testKeys() {
 }
 
 /** Biometric test columns, labelled per test. */
-function testColumns() {
+function testColumns(maxTest) {
   const columns = [];
-  for (let test = 1; test <= TEST_COUNT; test++) {
+  for (let test = 1; test <= (maxTest || DEFAULT_TEST_COUNT); test++) {
     TEST_QUESTIONS.forEach(function (question) {
-      const TEST_LABELS = ['First', 'Second', 'Final'];
-      columns.push([question[0] + test, question[1] + ' (' + TEST_LABELS[test - 1] + ')']);
+      columns.push([question[0] + test, question[1] + ' (Test ' + test + ')']);
     });
   }
   return columns;
 }
 
-function columnDefinitions(tab) {
+/** Field keys written to a tab, for the highest test number in this submission. */
+function tabKeys(tab, maxTest) {
+  if (tab.tests) return testKeys(maxTest);
+  return tab.columns.map(function (pair) { return pair[0]; });
+}
+
+/** Column definitions for a tab, including the biometric columns of each test. */
+function tabColumns(tab, maxTest) {
+  if (tab.tests) return testColumns(maxTest);
+  return tab.columns;
+}
+
+/** Highest test number present in a submission (1 when it has no test answers). */
+function highestTestNumber(data) {
+  let max = DEFAULT_TEST_COUNT;
+  Object.keys(data || {}).forEach(function (key) {
+    const match = /_T(\d+)$/.exec(key);
+    if (match) max = Math.max(max, parseInt(match[1], 10));
+  });
+  return max;
+}
+
+function columnDefinitions(tab, maxTest) {
   const columns = [];
-  IDENTITY_COLUMNS.concat(tab.columns).forEach(function (pair) {
+  IDENTITY_COLUMNS.concat(tabColumns(tab, maxTest)).forEach(function (pair) {
     columns.push({ key: pair[0], label: pair[1] });
   });
   return columns;
@@ -246,12 +271,13 @@ function doPost(e) {
       return jsonResponse({ result: 'error', error: 'Missing responder email address.' });
     }
 
-    const tabs = targetTabs(parameters);
+    const maxTest = highestTestNumber(data);
+    const tabs = targetTabs(parameters, maxTest);
     data.__timestamp = Utilities.formatDate(new Date(), TIMEZONE, 'yyyy-MM-dd HH:mm:ss');
 
     const written = tabs.map(function (tab) {
       const sheet = getSheet(tab.name);
-      const layout = ensureHeaderRow(sheet, columnDefinitions(tab));
+      const layout = ensureHeaderRow(sheet, columnDefinitions(tab, maxTest));
       const row = buildRow(layout, data);
       return { sheet: tab.name, row: appendRow(sheet, row) };
     });
@@ -279,10 +305,10 @@ function doPost(e) {
  * an answer. Sections with no answers are skipped, and a submission with no
  * optional answers goes to the Observer & Location tab.
  */
-function targetTabs(parameters) {
+function targetTabs(parameters, maxTest) {
   const filled = TABS.filter(function (tab) {
     if (tab.core) return false;
-    const keys = tab.columns.map(function (pair) { return pair[0]; });
+    const keys = tabKeys(tab, maxTest);
     return keys.some(function (key) { return hasValue(parameters[key]); });
   });
 
@@ -359,7 +385,7 @@ function setup() {
 
   TABS.forEach(function (tab) {
     const sheet = getSheet(tab.name);
-    ensureHeaderRow(sheet, columnDefinitions(tab));
+    ensureHeaderRow(sheet, columnDefinitions(tab, DEFAULT_TEST_COUNT));
     if (sheet.getLastRow() === 1) {
       sheet.setFrozenRows(1);
     }
