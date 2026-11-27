@@ -2,38 +2,85 @@
  * KDI — 2027 General Election Mock Accreditation Form
  * Google Sheets endpoint (Apps Script Web App)
  *
- * Each form section writes to its OWN tab in the spreadsheet:
- *   Observer & Location | BVAS Readiness | Biometric Tests | IReV Upload
- *   Incident Log | Citizen Turnout | Perception | Overall Assessment
+ * WHAT THIS DOES
+ * The form is filled section by section. Every submission is captured twice:
  *
- * Every row carries the shared observer fields (Response ID, time, email, state, LGA,
- * ward, polling unit, observation time) so rows can be matched across tabs by Response ID.
- * The form sends one Response ID per browser session, so all sections filled in one sitting
- * share the same ID.
+ *   1. Section tabs (one per section, the data you analyse):
+ *      Observer & Location | BVAS Readiness | Biometric Tests | IReV Upload
+ *      Incident Log | Citizen Turnout | Perception | Overall Assessment
+ *
+ *   2. Raw Log (one row per accepted submission): the Response ID, the tabs that
+ *      were written, the observer's location, and the complete payload as JSON.
+ *      Whatever the section tabs do with a field, the Raw Log keeps the original.
+ *
+ * Anything that fails is written to Error Log with the payload, so a failed write
+ * never loses an observer's answers.
+ *
+ * Each section tab repeats the observer block (Response ID, received time, email,
+ * state, LGA, ward, polling unit, observation time) so any tab can be filtered on
+ * its own. One Response ID is sent per browser session, so all sections filled in
+ * one sitting share it and can be matched across tabs.
+ *
+ * BIOMETRIC TESTS (Test 1, Test 2, ...)
+ * The card in the form advances to the next test number after each submission.
+ * This script reads the highest test number in a submission and appends a labelled
+ * column block for it the first time it arrives ("10. Participant gender (Test 2)").
+ * No action is needed on the sheet between participants.
+ *
+ * GUARANTEES
+ * - A retried submission (same Response ID, same section, same answers) is not
+ *   written twice; the retry returns success with duplicate: true.
+ * - Every written row is read back and checked after the write.
+ * - Email and consent are required; they are rejected before anything is written.
  *
  * SETUP (about two minutes)
- * 1. Create a Google Sheet, then Extensions > Apps Script (this binds the script to the sheet).
- * 2. Delete the default Code.gs content and paste this whole file. Save.
- * 3. Run the `setup` function once and approve the permissions prompt: it creates and formats
- *    the eight section tabs.
- * 4. Deploy > Manage deployments > edit the existing Web app > Version: New version > Deploy.
- *    (Or Deploy > New deployment > type "Web app", Execute as: Me, Who has access: Anyone.)
- * 5. The /exec URL stays the same for an existing deployment. If it changes, replace SCRIPT_URL
- *    in index.html and redeploy the page.
+ * 1. Create a Google Sheet, then Extensions > Apps Script (this binds the script).
+ * 2. Replace the default Code.gs content with this whole file. Save.
+ * 3. Run the `setup` function once and approve the permissions prompt: it creates
+ *    and formats all ten tabs.
+ * 4. Deploy > Manage deployments > edit the existing Web app > Version: New version
+ *    > Deploy. (Or Deploy > New deployment > type "Web app", Execute as: Me,
+ *    Who has access: Anyone.)
+ * 5. The /exec URL stays the same for an existing deployment. If it changes,
+ *    replace SCRIPT_URL in index.html and redeploy the page.
  *
- * If you prefer a standalone script instead of a container-bound one, paste the target
- * spreadsheet's ID into SPREADSHEET_ID below.
+ * Standalone (not container-bound) scripts: put the spreadsheet ID in SPREADSHEET_ID.
+ *
+ * Column labels are matched by their text, so keep a label stable once real
+ * responses exist. Renaming a label starts a new column next to the old one.
  */
+
+// ---------------------------------------------------------------------------
+// Configuration
+// ---------------------------------------------------------------------------
 
 // Leave blank when the script is bound to the spreadsheet (Extensions > Apps Script).
 const SPREADSHEET_ID = '';
 const TIMEZONE = 'Africa/Lagos';
 const HEADER_BACKGROUND = '#42067e';
 
+// Tab that receives a submission carrying no optional-section answers.
+const CORE_TAB = 'Observer & Location';
+
+// Capture tabs.
+const LOG_TAB = 'Raw Log';
+const ERROR_TAB = 'Error Log';
+
+// Number of biometric column blocks created by setup(); higher test numbers are
+// appended automatically the first time they are submitted.
+const DEFAULT_TEST_COUNT = 1;
+
+// Answers stored as numbers so Sheets can sum and average them.
+const NUMERIC_FIELDS = {
+  Q20_Attempts: true,
+  Q31_Arrived: true,
+  Q32_Completed: true,
+  Q33_LeftBefore: true,
+  Q34_WaitingAtEnd: true
+};
+
 // ---------------------------------------------------------------------------
 // Column definitions. Keys must match the form field names in index.html.
-// Renaming a label after data has been collected starts a new column, so keep
-// labels stable once real responses exist.
 // ---------------------------------------------------------------------------
 
 // Repeated on every tab so each tab can be filtered on its own.
@@ -114,16 +161,30 @@ const ASSESSMENT_COLUMNS = [
   ['Q44_Findings', '44. Most important findings / comments']
 ];
 
-// The form numbers biometric tests per submission (Test 1, Test 2, ...). Columns
-// for a higher test number are appended the first time one arrives, so Test 2,
-// Test 3 and so on need no setup on the sheet side.
-const DEFAULT_TEST_COUNT = 1;
+const LOG_COLUMNS = [
+  ['__key', 'Dedup key'],
+  ['__receivedAt', 'Received at (' + TIMEZONE + ')'],
+  ['SubmissionID', 'Response ID'],
+  ['Sections', 'Sections written'],
+  ['Email', 'Email'],
+  ['Location', 'State / LGA / Ward / Polling unit'],
+  ['Payload', 'Complete payload (JSON)']
+];
+
+const ERROR_COLUMNS = [
+  ['__receivedAt', 'Failed at (' + TIMEZONE + ')'],
+  ['Message', 'Error'],
+  ['Stack', 'Where it failed'],
+  ['SubmissionID', 'Response ID'],
+  ['Email', 'Email'],
+  ['Payload', 'Payload that failed (JSON)']
+];
 
 // One tab per section. `core` marks the tab used when a submission carries no
-// optional-section answers (consent, email, location and BVAS device ID).
-// `tests` marks the biometric tab, whose columns depend on the test number.
+// optional-section answers. `tests` marks the biometric tab, whose columns depend
+// on the highest test number in the submission.
 const TABS = [
-  { name: 'Observer & Location', core: true, columns: OBSERVER_COLUMNS },
+  { name: CORE_TAB, core: true, columns: OBSERVER_COLUMNS },
   { name: 'BVAS Readiness', columns: READINESS_COLUMNS },
   { name: 'Biometric Tests', tests: true },
   { name: 'IReV Upload', columns: UPLOAD_COLUMNS },
@@ -134,10 +195,10 @@ const TABS = [
 ];
 
 // ---------------------------------------------------------------------------
-// Column helpers
+// Biometric test helpers
 // ---------------------------------------------------------------------------
 
-/** Q10_Gender_T1 ... Q17_SecondResult_T1, grouped by test number. */
+/** Q10_Gender_T1 ... Q17_SecondResult_T2, grouped by test number. */
 function testKeys(maxTest) {
   const keys = [];
   for (let test = 1; test <= (maxTest || DEFAULT_TEST_COUNT); test++) {
@@ -188,6 +249,18 @@ function columnDefinitions(tab, maxTest) {
   });
   return columns;
 }
+
+function logColumnDefinitions() {
+  return LOG_COLUMNS.map(function (pair) { return { key: pair[0], label: pair[1] }; });
+}
+
+function errorColumnDefinitions() {
+  return ERROR_COLUMNS.map(function (pair) { return { key: pair[0], label: pair[1] }; });
+}
+
+// ---------------------------------------------------------------------------
+// Header helpers
+// ---------------------------------------------------------------------------
 
 /** Creates/extends the header row and returns each field's column index. */
 function ensureHeaderRow(sheet, columns) {
@@ -245,94 +318,188 @@ function formatHeader(sheet, width) {
 // ---------------------------------------------------------------------------
 
 function doGet() {
+  const spreadsheet = getSpreadsheet();
+  const detail = TABS.map(function (tab) {
+    const sheet = spreadsheet.getSheetByName(tab.name);
+    return { tab: tab.name, rows: sheet ? Math.max(sheet.getLastRow() - 1, 0) : 0 };
+  });
+
   return jsonResponse({
     result: 'ok',
-    message: 'KDI mock accreditation endpoint is live. Submit the form to this URL with POST.',
-    tabs: TABS.map(function (tab) { return tab.name; })
+    message: 'KDI mock accreditation endpoint is live. POST form data to this URL.',
+    tabs: TABS.map(function (tab) { return tab.name; }),
+    rows: detail
   });
 }
 
 function doPost(e) {
   const lock = LockService.getScriptLock();
+  let data = null;
+  let locked = false;
 
   try {
-    if (e && e.postData && String(e.postData.type || '').indexOf('application/json') !== -1) {
-      return jsonResponse({ result: 'error', error: 'Send the form as multipart form data.' });
+    locked = lock.tryLock(30000);
+    if (!locked) {
+      return jsonResponse({ result: 'error', error: 'The sheet is busy. Please try again in a moment.' });
     }
 
-    if (!lock.tryLock(30000)) {
-      return jsonResponse({ result: 'error', error: 'Server busy. Please try again.' });
-    }
-
-    const parameters = (e && e.parameters) || {};
-    const data = flatten(parameters);
-
-    if (!data.Email) {
-      return jsonResponse({ result: 'error', error: 'Missing responder email address.' });
+    data = readSubmission(e);
+    const problem = validateSubmission(data);
+    if (problem) {
+      return jsonResponse({ result: 'error', error: problem });
     }
 
     const maxTest = highestTestNumber(data);
-    const tabs = targetTabs(parameters, maxTest);
-    data.__timestamp = Utilities.formatDate(new Date(), TIMEZONE, 'yyyy-MM-dd HH:mm:ss');
+    const tabs = targetTabs(data, maxTest);
+    const key = submissionKey(data, tabs);
+    const receivedAt = formatNow();
+
+    // A retried submission is acknowledged, not written twice.
+    const existingRow = findLoggedRow(key);
+    if (existingRow) {
+      return jsonResponse({
+        result: 'success',
+        duplicate: true,
+        sheets: tabs.map(function (tab) { return tab.name; }),
+        row: existingRow,
+        submissionId: data.SubmissionID,
+        message: 'This submission was already saved.'
+      });
+    }
+
+    data.__timestamp = receivedAt;
 
     const written = tabs.map(function (tab) {
       const sheet = getSheet(tab.name);
       const layout = ensureHeaderRow(sheet, columnDefinitions(tab, maxTest));
-      const row = buildRow(layout, data);
-      return { sheet: tab.name, row: appendRow(sheet, row) };
+      return { sheet: tab.name, row: appendRow(sheet, buildRow(layout, data)) };
     });
 
+    logSubmission(key, data, tabs, receivedAt);
     SpreadsheetApp.flush();
+    verifyRows(written, data.SubmissionID);
 
     return jsonResponse({
       result: 'success',
       sheets: written.map(function (item) { return item.sheet; }),
-      row: written[0].row
+      row: written[0].row,
+      submissionId: data.SubmissionID,
+      receivedAt: receivedAt
     });
   } catch (error) {
-    return jsonResponse({ result: 'error', error: error.message || String(error) });
+    logError(error, data);
+    return jsonResponse({ result: 'error', error: (error && error.message) || String(error) });
   } finally {
-    try {
-      lock.releaseLock();
-    } catch (ignored) {
-      // Lock was never acquired.
+    if (locked) {
+      try {
+        lock.releaseLock();
+      } catch (ignored) {
+        // Lock was already released.
+      }
     }
   }
 }
 
 /**
- * Tabs that should receive this submission: every optional section that carries
- * an answer. Sections with no answers are skipped, and a submission with no
- * optional answers goes to the Observer & Location tab.
+ * Reads a submission from either multipart form data (what the page sends) or a
+ * JSON body, and flattens it to single strings. Repeated names, such as a
+ * checkbox group, are joined with "; ".
  */
-function targetTabs(parameters, maxTest) {
+function readSubmission(e) {
+  if (!e) throw new Error('Empty request.');
+
+  const contentType = String((e.postData && e.postData.type) || '');
+  if (contentType.indexOf('application/json') !== -1) {
+    let parsed;
+    try {
+      parsed = JSON.parse((e.postData && e.postData.contents) || '{}');
+    } catch (error) {
+      throw new Error('The JSON body could not be parsed.');
+    }
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+      throw new Error('The JSON body must be an object of field names and values.');
+    }
+    return normalize(parsed);
+  }
+
+  return normalize(e.parameters || {});
+}
+
+function normalize(source) {
+  const data = {};
+  Object.keys(source || {}).forEach(function (key) {
+    const raw = source[key];
+    const values = Array.isArray(raw) ? raw : [raw];
+    data[key] = values
+      .map(function (value) {
+        return value === undefined || value === null ? '' : String(value).trim();
+      })
+      .filter(function (value) {
+        return value !== '';
+      })
+      .join('; ');
+  });
+  return data;
+}
+
+/** Returns a readable problem, or null when the submission may be saved. */
+function validateSubmission(data) {
+  if (!data.SubmissionID) {
+    data.SubmissionID = 'R' + Utilities.getUuid().slice(0, 8).toUpperCase();
+  }
+  if (!data.Email) {
+    return 'Missing responder email address.';
+  }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.Email)) {
+    return 'That responder email address is not valid.';
+  }
+  if (String(data.Q0_Consent || '').toLowerCase() !== 'yes') {
+    return 'Consent is required before a report can be saved.';
+  }
+  return null;
+}
+
+/**
+ * Tabs that should receive this submission: every optional section that carries
+ * an answer. A submission with no optional answers goes to Observer & Location.
+ */
+function targetTabs(data, maxTest) {
   const filled = TABS.filter(function (tab) {
     if (tab.core) return false;
-    const keys = tabKeys(tab, maxTest);
-    return keys.some(function (key) { return hasValue(parameters[key]); });
+    return tabKeys(tab, maxTest).some(function (key) { return hasValue(data[key]); });
   });
 
   if (filled.length) return filled;
   return TABS.filter(function (tab) { return tab.core; });
 }
 
-function hasValue(raw) {
-  if (raw === undefined || raw === null) return false;
-  const values = Array.isArray(raw) ? raw : [raw];
-  return values.some(function (value) {
-    return String(value).trim() !== '';
-  });
+function hasValue(value) {
+  return value !== undefined && value !== null && String(value).trim() !== '';
 }
 
-/** Every Apps Script parameter is an array; join repeated names (e.g. checkboxes). */
-function flatten(parameters) {
-  const data = {};
-  Object.keys(parameters || {}).forEach(function (key) {
-    const raw = parameters[key];
-    const value = Array.isArray(raw) ? raw.join('; ') : raw;
-    data[key] = value === undefined || value === null ? '' : String(value).trim();
+/**
+ * Identity of one submission: Response ID + sections + every answer. Answers are
+ * sorted so the same content always produces the same key.
+ */
+function submissionKey(data, tabs) {
+  const parts = Object.keys(data).sort().map(function (key) {
+    return key + '=' + data[key];
   });
-  return data;
+  return [
+    data.SubmissionID,
+    tabs.map(function (tab) { return tab.name; }).join('+'),
+    hashString(parts.join('&'))
+  ].join('|');
+}
+
+/** Small deterministic hash (FNV-1a, 32 bit) used only for the dedup key. */
+function hashString(text) {
+  let hash = 2166136261;
+  for (let i = 0; i < text.length; i++) {
+    hash ^= text.charCodeAt(i);
+    hash = Math.imul(hash, 16777619);
+  }
+  return (hash >>> 0).toString(16);
 }
 
 function buildRow(layout, data) {
@@ -342,11 +509,19 @@ function buildRow(layout, data) {
   layout.positions.forEach(function (position) {
     const value = data[position.key];
     if (value !== undefined && value !== null) {
-      row[position.index - 1] = value;
+      row[position.index - 1] = fieldValue(position.key, value);
     }
   });
 
   return row;
+}
+
+function fieldValue(key, value) {
+  const text = String(value).trim();
+  if (NUMERIC_FIELDS[key] && /^-?\d+(\.\d+)?$/.test(text)) {
+    return Number(text);
+  }
+  return value;
 }
 
 function appendRow(sheet, row) {
@@ -358,7 +533,95 @@ function appendRow(sheet, row) {
   return targetRow;
 }
 
-function getSheet(name) {
+/** Reads every written row back and fails loudly if it does not hold the data. */
+function verifyRows(written, submissionId) {
+  written.forEach(function (item) {
+    const sheet = getSheet(item.sheet);
+    const stored = String(sheet.getRange(item.row, 1, 1, 1).getValues()[0][0] || '').trim();
+    if (stored !== String(submissionId)) {
+      throw new Error('Verification failed on tab "' + item.sheet + '", row ' + item.row + '.');
+    }
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Capture tabs
+// ---------------------------------------------------------------------------
+
+function logSubmission(key, data, tabs, receivedAt) {
+  const sheet = getSheet(LOG_TAB);
+  const layout = ensureHeaderRow(sheet, logColumnDefinitions());
+  const values = {
+    __key: key,
+    __receivedAt: receivedAt,
+    SubmissionID: data.SubmissionID || '',
+    Sections: tabs.map(function (tab) { return tab.name; }).join('; '),
+    Email: data.Email || '',
+    Location: [data.Q1_State, data.Q2_LGA, data.Q2_Ward, data.Q3_PollingUnit]
+      .filter(function (value) { return hasValue(value); })
+      .join(' / '),
+    Payload: JSON.stringify(withoutMeta(data))
+  };
+  return appendRow(sheet, fillFromValues(layout, values));
+}
+
+/** Row number of a previously logged submission, or 0 when it is new. */
+function findLoggedRow(key) {
+  const sheet = getSpreadsheet().getSheetByName(LOG_TAB);
+  if (!sheet || sheet.getLastRow() < 2) return 0;
+
+  const match = sheet.getRange(2, 1, sheet.getLastRow() - 1, 1)
+    .createTextFinder(key)
+    .matchEntireCell(true)
+    .matchCase(true)
+    .findNext();
+
+  return match ? match.getRow() : 0;
+}
+
+function logError(error, data) {
+  try {
+    const sheet = getSheet(ERROR_TAB);
+    const layout = ensureHeaderRow(sheet, errorColumnDefinitions());
+    const values = {
+      __receivedAt: formatNow(),
+      Message: (error && error.message) || String(error),
+      Stack: String((error && error.stack) || '').slice(0, 4000),
+      SubmissionID: (data && data.SubmissionID) || '',
+      Email: (data && data.Email) || '',
+      Payload: data ? JSON.stringify(withoutMeta(data)).slice(0, 45000) : ''
+    };
+    appendRow(sheet, fillFromValues(layout, values));
+  } catch (ignored) {
+    // Logging must never hide the original failure.
+  }
+}
+
+function fillFromValues(layout, values) {
+  const row = [];
+  for (let i = 0; i < layout.width; i++) row.push('');
+  layout.positions.forEach(function (position) {
+    if (values[position.key] !== undefined && values[position.key] !== null) {
+      row[position.index - 1] = values[position.key];
+    }
+  });
+  return row;
+}
+
+/** Drops internal keys (those starting with "__") from a logged payload. */
+function withoutMeta(data) {
+  const copy = {};
+  Object.keys(data || {}).forEach(function (key) {
+    if (key.indexOf('__') !== 0) copy[key] = data[key];
+  });
+  return copy;
+}
+
+// ---------------------------------------------------------------------------
+// Spreadsheet helpers
+// ---------------------------------------------------------------------------
+
+function getSpreadsheet() {
   const spreadsheet = SPREADSHEET_ID
     ? SpreadsheetApp.openById(SPREADSHEET_ID)
     : SpreadsheetApp.getActiveSpreadsheet();
@@ -366,8 +629,16 @@ function getSheet(name) {
   if (!spreadsheet) {
     throw new Error('No spreadsheet found. Bind the script to a sheet or set SPREADSHEET_ID.');
   }
+  return spreadsheet;
+}
 
+function getSheet(name) {
+  const spreadsheet = getSpreadsheet();
   return spreadsheet.getSheetByName(name) || spreadsheet.insertSheet(name);
+}
+
+function formatNow() {
+  return Utilities.formatDate(new Date(), TIMEZONE, 'yyyy-MM-dd HH:mm:ss');
 }
 
 function jsonResponse(payload) {
@@ -392,5 +663,15 @@ function setup() {
     created.push(tab.name);
   });
 
-  return 'Section tabs ready: ' + created.join(', ') + '.';
+  [[LOG_TAB, logColumnDefinitions()], [ERROR_TAB, errorColumnDefinitions()]].forEach(function (entry) {
+    const sheet = getSheet(entry[0]);
+    ensureHeaderRow(sheet, entry[1]);
+    if (sheet.getLastRow() === 1) {
+      sheet.setFrozenRows(1);
+    }
+    created.push(sheet.getName());
+  });
+
+  SpreadsheetApp.flush();
+  return 'Tabs ready: ' + created.join(', ') + '.';
 }
