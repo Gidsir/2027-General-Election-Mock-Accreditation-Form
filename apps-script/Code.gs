@@ -27,6 +27,11 @@
  * column block for it the first time it arrives ("10. Participant gender (Test 2)").
  * No action is needed on the sheet between participants.
  *
+ * That section tab is wide: ten possible tests, eight columns each, and a row fills
+ * only the block of the test it reports. "Participants" is the same data in long
+ * format, one row per participant test (Response ID + Test number + the eight
+ * answers), which is what you filter, pivot and chart.
+ *
  * GUARANTEES
  * - A retried submission (same Response ID, same section, same answers) is not
  *   written twice; the retry returns success with duplicate: true.
@@ -37,7 +42,8 @@
  * 1. Create a Google Sheet, then Extensions > Apps Script (this binds the script).
  * 2. Replace the default Code.gs content with this whole file. Save.
  * 3. Run the `setup` function once and approve the permissions prompt: it creates
- *    and formats all ten tabs.
+ *    and formats all eleven tabs. Then run `rebuildParticipants` once if the sheet
+ *    already holds biometric answers you want in the long-format tab.
  * 4. Deploy > Manage deployments > edit the existing Web app > Version: New version
  *    > Deploy. (Or Deploy > New deployment > type "Web app", Execute as: Me,
  *    Who has access: Anyone.)
@@ -65,6 +71,9 @@ const CORE_TAB = 'Observer & Location';
 // Capture tabs.
 const LOG_TAB = 'Raw Log';
 const ERROR_TAB = 'Error Log';
+
+// Long-format biometric tab: one row per participant test.
+const PARTICIPANTS_TAB = 'Participants';
 
 // Number of biometric column blocks created by setup(); higher test numbers are
 // appended automatically the first time they are submitted.
@@ -118,6 +127,14 @@ const TEST_QUESTIONS = [
   ['Q16_SecondTime_T', '16. Second method time'],
   ['Q17_SecondResult_T', '17. Final result (second method)']
 ];
+
+// Long-format answers: the test number becomes a column, so every row is complete.
+const PARTICIPANT_COLUMNS = [
+  ['__TestNumber', 'Test number'],
+  ['__TestCount', 'Tests in this submission']
+].concat(TEST_QUESTIONS.map(function (question) {
+  return [question[0].replace(/_T$/, ''), question[1]];
+}));
 
 const UPLOAD_COLUMNS = [
   ['Q18_UploadSuccess', '18. EC8A uploaded to IReV'],
@@ -242,6 +259,65 @@ function highestTestNumber(data) {
   return max;
 }
 
+/** Column definitions of the long-format biometric tab. */
+function participantColumnDefinitions() {
+  return IDENTITY_COLUMNS.concat(PARTICIPANT_COLUMNS).map(function (pair) {
+    return { key: pair[0], label: pair[1] };
+  });
+}
+
+/**
+ * Biometric answers in long format: one row per participant test, each repeating the
+ * observer block. The wide section tab mirrors the form; this is the analysable one.
+ */
+function participantRows(data) {
+  const maxTest = highestTestNumber(data);
+  const rows = [];
+
+  for (let test = 1; test <= maxTest; test++) {
+    const values = { __TestNumber: test };
+    IDENTITY_COLUMNS.forEach(function (pair) {
+      values[pair[0]] = data[pair[0]] || '';
+    });
+
+    let answered = false;
+    TEST_QUESTIONS.forEach(function (question) {
+      const key = question[0].replace(/_T$/, '');
+      const value = data[question[0] + test];
+      values[key] = hasValue(value) ? value : '';
+      if (hasValue(value)) answered = true;
+    });
+
+    if (answered) rows.push(values);
+  }
+
+  rows.forEach(function (values) { values.__TestCount = rows.length; });
+  return rows;
+}
+
+/** Appends one row per participant test. Returns where they were written. */
+function logParticipants(data) {
+  const rows = participantRows(data);
+  if (!rows.length) return { startRow: 0, count: 0 };
+
+  const sheet = getSheet(PARTICIPANTS_TAB);
+  const layout = ensureHeaderRow(sheet, participantColumnDefinitions());
+  const values = rows.map(function (values) { return fillFromValues(layout, values); });
+  return { startRow: appendValues(sheet, values), count: values.length };
+}
+
+/** Reads the participant rows back and fails loudly if any row is not this submission. */
+function verifyParticipants(participants, submissionId) {
+  if (!participants || !participants.count) return;
+  const sheet = getSheet(PARTICIPANTS_TAB);
+  const found = sheet.getRange(participants.startRow, 1, participants.count, 1).getValues();
+  found.forEach(function (row) {
+    if (String(row[0] || '').trim() !== String(submissionId)) {
+      throw new Error('Verification failed on tab "' + PARTICIPANTS_TAB + '".');
+    }
+  });
+}
+
 function columnDefinitions(tab, maxTest) {
   const columns = [];
   IDENTITY_COLUMNS.concat(tabColumns(tab, maxTest)).forEach(function (pair) {
@@ -319,15 +395,17 @@ function formatHeader(sheet, width) {
 
 function doGet() {
   const spreadsheet = getSpreadsheet();
-  const detail = TABS.map(function (tab) {
-    const sheet = spreadsheet.getSheetByName(tab.name);
-    return { tab: tab.name, rows: sheet ? Math.max(sheet.getLastRow() - 1, 0) : 0 };
+  const names = TABS.map(function (tab) { return tab.name; })
+    .concat([PARTICIPANTS_TAB, LOG_TAB, ERROR_TAB]);
+  const detail = names.map(function (name) {
+    const sheet = spreadsheet.getSheetByName(name);
+    return { tab: name, rows: sheet ? Math.max(sheet.getLastRow() - 1, 0) : 0 };
   });
 
   return jsonResponse({
     result: 'ok',
     message: 'KDI mock accreditation endpoint is live. POST form data to this URL.',
-    tabs: TABS.map(function (tab) { return tab.name; }),
+    tabs: names,
     rows: detail
   });
 }
@@ -375,14 +453,18 @@ function doPost(e) {
       return { sheet: tab.name, row: appendRow(sheet, buildRow(layout, data)) };
     });
 
+    const participants = logParticipants(data);
+
     logSubmission(key, data, tabs, receivedAt);
     SpreadsheetApp.flush();
     verifyRows(written, data.SubmissionID);
+    verifyParticipants(participants, data.SubmissionID);
 
     return jsonResponse({
       result: 'success',
       sheets: written.map(function (item) { return item.sheet; }),
       row: written[0].row,
+      tests: participants.count,
       submissionId: data.SubmissionID,
       receivedAt: receivedAt
     });
@@ -524,6 +606,17 @@ function fieldValue(key, value) {
   return value;
 }
 
+function appendValues(sheet, rows) {
+  if (!rows.length) return 0;
+  const startRow = Math.max(sheet.getLastRow() + 1, 2);
+  const endRow = startRow + rows.length - 1;
+  if (sheet.getMaxRows() < endRow) {
+    sheet.insertRowsAfter(sheet.getMaxRows(), endRow - sheet.getMaxRows());
+  }
+  sheet.getRange(startRow, 1, rows.length, rows[0].length).setValues(rows);
+  return startRow;
+}
+
 function appendRow(sheet, row) {
   const targetRow = Math.max(sheet.getLastRow() + 1, 2);
   if (sheet.getMaxRows() < targetRow) {
@@ -648,6 +741,64 @@ function jsonResponse(payload) {
 }
 
 // ---------------------------------------------------------------------------
+// Backfill: turn biometric answers already captured in Raw Log into the
+// long-format Participants tab. Run it once from the editor after pasting.
+// It replaces the tab's contents, so run it again only for a full rebuild.
+// ---------------------------------------------------------------------------
+
+function rebuildParticipants() {
+  const spreadsheet = getSpreadsheet();
+  const log = spreadsheet.getSheetByName(LOG_TAB);
+  if (!log || log.getLastRow() < 2) return 'Raw Log is empty; nothing to rebuild.';
+
+  const header = log.getRange(1, 1, 1, log.getLastColumn()).getValues()[0]
+    .map(function (value) { return String(value).trim(); });
+  const payloadIndex = header.indexOf('Payload') + 1;
+  if (!payloadIndex) throw new Error('Raw Log has no Payload column.');
+  const receivedIndex = columnIndexStartingWith(header, 'Received at');
+
+  const depth = log.getLastRow() - 1;
+  const payloads = log.getRange(2, payloadIndex, depth, 1).getValues();
+  const received = receivedIndex ? log.getRange(2, receivedIndex, depth, 1).getValues() : [];
+
+  let all = [];
+  payloads.forEach(function (row, index) {
+    const text = String(row[0] || '').trim();
+    if (!text) return;
+
+    let data;
+    try {
+      data = JSON.parse(text);
+    } catch (error) {
+      return;
+    }
+    if (!data || typeof data !== 'object') return;
+
+    if (!data.__timestamp && received[index]) {
+      data.__timestamp = received[index][0];
+    }
+    all = all.concat(participantRows(data));
+  });
+
+  const sheet = getSheet(PARTICIPANTS_TAB);
+  const layout = ensureHeaderRow(sheet, participantColumnDefinitions());
+  if (sheet.getLastRow() > 1) {
+    sheet.getRange(2, 1, sheet.getLastRow() - 1, sheet.getMaxColumns()).clearContent();
+  }
+  appendValues(sheet, all.map(function (values) { return fillFromValues(layout, values); }));
+  SpreadsheetApp.flush();
+
+  return 'Participants rebuilt: ' + all.length + ' test rows from ' + payloads.length + ' submissions.';
+}
+
+function columnIndexStartingWith(header, prefix) {
+  for (let i = 0; i < header.length; i++) {
+    if (header[i].indexOf(prefix) === 0) return i + 1;
+  }
+  return 0;
+}
+
+// ---------------------------------------------------------------------------
 // Run once from the editor after pasting this file.
 // ---------------------------------------------------------------------------
 
@@ -663,7 +814,11 @@ function setup() {
     created.push(tab.name);
   });
 
-  [[LOG_TAB, logColumnDefinitions()], [ERROR_TAB, errorColumnDefinitions()]].forEach(function (entry) {
+  [
+    [PARTICIPANTS_TAB, participantColumnDefinitions()],
+    [LOG_TAB, logColumnDefinitions()],
+    [ERROR_TAB, errorColumnDefinitions()]
+  ].forEach(function (entry) {
     const sheet = getSheet(entry[0]);
     ensureHeaderRow(sheet, entry[1]);
     if (sheet.getLastRow() === 1) {
