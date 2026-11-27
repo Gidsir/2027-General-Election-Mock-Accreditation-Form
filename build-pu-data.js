@@ -1,8 +1,8 @@
-// One-off: convert Nationwide_PU_List.csv into per-state JS data files.
+// One-off: convert the INEC mock accreditation polling unit list into per-state JS data files.
 const fs = require('fs');
 const path = require('path');
 
-const CSV = path.join(__dirname, 'Nationwide_PU_List.csv');
+const CSV = path.join(__dirname, 'INEC_Mock_Accreditation_Polling_Units.csv');
 const OUT = path.join(__dirname, 'data', 'pu');
 
 function parseCSV(text) {
